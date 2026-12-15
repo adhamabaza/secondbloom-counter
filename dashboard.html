@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Bloom operations</title>
+<meta name="theme-color" content="#c8371e">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5d5852,#a59f97);--line:light-dark(#cbc6be,#3a3631);--brick:light-dark(#c8371e,#e0563d);--soft:light-dark(#f3f1ee,#2a2622);--good:light-dark(#1d6b35,#6fcf8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+[dir=rtl] body{font-family:"Noto Sans Arabic","Schibsted Grotesk",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+h1{font-size:24px;line-height:1.1;margin:0}
+h2{font-size:17px;margin:0 0 10px}
+p{margin:0 0 6px}
+.small{font-size:13px;color:var(--mute)}
+button,input{font:inherit;font-size:15px;min-height:40px;border-radius:8px}
+button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:4px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+input{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;width:100%}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+#sync{font-size:12px;color:var(--mute)}#sync.bad{color:var(--brick);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi.hot{background:var(--brick);color:#fff;border-color:var(--brick)}.kpi.hot .small{color:#fff;opacity:.9}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.grid2 .card{margin-top:0}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft);margin:4px 0}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:4px;vertical-align:-1px}
+.drow{padding:8px 0;border-bottom:1px solid var(--line)}.drow:last-child{border:0}
+.drow .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,10em);gap:8px;align-items:center;font-size:13px}
+.bar .tr{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar .tr span{display:block;height:100%;background:var(--ink);border-radius:4px}
+.bar.warn .tr span{background:var(--brick)}
+.days{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:8px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%;font-size:10px;color:var(--mute)}
+.days span{display:block;width:100%;background:var(--ink);border-radius:3px 3px 0 0;min-height:1px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);font-weight:500}
+td.n,th.n{text-align:end}
+.scroll{overflow-x:auto}
+.bad{color:var(--brick);font-weight:700}.ok{color:var(--good);font-weight:700}
+ul.feed{list-style:none;padding:0;margin:0;font-size:14px}
+ul.feed li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+ul.feed .t{color:var(--mute);flex:none;min-width:9em;font-size:12px}
+.login{max-width:420px;margin:15vh auto 0;padding:0 16px}
+.login button{background:var(--ink);color:var(--bg);margin-top:10px;width:100%}
+.msg{padding:10px 12px;border-radius:8px;margin:10px 0;background:var(--brick);color:#fff}
+#app,#login{display:none}.in #app{display:block}.out #login{display:block}
+</style>
+</head>
+<body>
+<div id="login"><div class="login"><h1 id="lgtitle"></h1><p class="small" id="lgtext"></p><div id="lgmsg"></div><input id="code" type="password" autocomplete="current-password"><button type="button" id="dologin"></button></div></div>
+<div class="wrap" id="app">
+<div class="head"><div><h1 id="title"></h1><div id="sync"></div></div><div class="btns" id="range"></div><button type="button" id="lang"></button></div>
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+<div class="card"><h2 id="h_now"></h2><div id="now"></div></div>
+<div class="card"><h2 id="h_time"></h2><p class="small" id="timenote"></p><div class="bars" id="time"></div></div>
+</div>
+<div class="grid2" style="margin-top:12px">
+<div class="card"><h2 id="h_wait"></h2><p class="small" id="waitnote"></p><div class="bars" id="wait"></div></div>
+<div class="card"><h2 id="h_days"></h2><div class="days" id="days"></div></div>
+</div>
+<div class="card"><h2 id="h_drops"></h2><div class="scroll"><table id="drops"></table></div></div>
+<div class="grid2" style="margin-top:12px">
+<div class="card"><h2 id="h_team"></h2><div class="scroll"><table id="team"></table></div></div>
+<div class="card"><h2 id="h_checks"></h2><ul class="feed" id="checks"></ul></div>
+</div>
+<div class="card"><h2 id="h_feed"></h2><ul class="feed" id="feed"></ul></div>
+<p class="small" id="foot" style="margin-top:12px;text-align:center"></p>
+</div>
+<script>
+// Second Bloom counter settings.
+// Leave url and key empty to run the app in test mode (sample data, saved on one phone only).
+window.SB_CONFIG = {
+  url: 'https://dlnwdylgctgvymfemgij.supabase.co',
+  // the public "anon" key: safe to put here, the office code protects the data
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsbndkeWxnY3RndnltZmVtZ2lqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDc4MjEsImV4cCI6MjExMjkyMzgyMX0.jLDHVHb51nzks0rF1LaWxxp73_zuxjWkvoQo5lXtqUY',
+  publicUrl: ''   // after Netlify: put the app's address here, like https://secondbloom-counter.netlify.app (used inside the QR codes)
+};
+
+</script>
+<script>
+{
+const L10N={
+en:{title:'Second Bloom operations',live:t=>`Live · updated ${t} · refreshes every minute`,offline:'No connection. Retrying…',lang:'العربية',range:{1:'Today',7:'7 days',30:'30 days'},
+loginTitle:'Office code',loginText:'Type the office code once. This device will remember it.',login:'Open',badCode:'Wrong office code.',network:'No connection. Try again.',
+k:{recv:'Received',sorted:'Sorted',photo:'Reached photography',shop:'Drafted on Shopify',major:'Sent to Major',back:'Sent back from photography',wip:'In progress now',checks:'Count mismatches'},
+h_now:'Where every garment is now',h_time:'How long garments stay in each step',timenote:'Average time from going into a basket to leaving it, for garments that left in this period.',h_wait:'Waiting the longest right now',waitnote:'Oldest garments still sitting in each basket.',h_days:'Garments moved per day',h_drops:'Drops',h_team:'Team activity',h_checks:'Count checks',h_feed:'Latest activity',
+G:{NEW:'Not sorted',IRON:'Needs ironing',READY:'Ready for photography',WASH:'Washing',CUT:'Cut repair',PHOTO:'Photography',SHOP:'Drafted on Shopify',MAJ:'Major'},
+B:{NEW:'Not sorted yet',SNI:'Standard, needs ironing',SNO:'Standard, no ironing',MNI:'Minor, needs ironing',MNO:'Minor, no ironing',WASH:'Needs washing: waiting',WASH_OUT:'At washing',WASH_DONE:'Washed, to re-sort',CUT:'Needs cut repair: waiting',CUT_OUT:'At cut repair',CUT_DONE:'Repaired, to re-sort',MAJ:'Major',PHS:'Photography, Standard',PHM:'Photography, Minor',SHOP:'Drafted on Shopify'},
+emp:{Asmahan:'Asmahan',Youssef:'Youssef',Adham:'Adham',Mohamed:'Mohamed',Mona:'Mona'},
+cols:{drop:'Drop',arrived:'Arrived',total:'Total',unsorted:'Not sorted',wip:'In progress',done:'Done',pct:'Done %',sort:'Time to sort',age:'Age'},
+tcols:{who:'Person',acts:'Actions',moved:'Garments moved',last:'Last active'},
+dropDone:(d,p)=>`Drop ${d} · ${p}% done`,ofN:(a,n)=>`${a} of ${n}`,none:'Nothing yet in this period.',noDrops:'No drops yet.',stillSorting:'still sorting',
+logDrop:(d,q)=>`Drop ${d} received: ${q} garments`,logUndo:(q,f,t)=>`Undo: ${q} back from ${f} to ${t}`,logMove:(q,f,t)=>`${q} from ${f} to ${t}`,logAdjust:(d,a,b)=>`Drop ${d} total changed: ${a} → ${b}`,logCheck:(b,c,e)=>`Count check, ${b}: counted ${c}, app said ${e}`,
+n:c=>`${c} garments`,min:'min',h:'h',d:'d',foot:'Read only. Nothing can be changed from this page.',locale:'en-GB',allOk:'All count checks matched.',dropTag:d=>`Drop ${d}`},
+ar:{title:'تشغيل Second Bloom',live:t=>`متصل · آخر تحديث ${t} · بيتحدث كل دقيقة`,offline:'مفيش نت. بيحاول تاني…',lang:'English',range:{1:'النهارده',7:'آخر 7 أيام',30:'آخر 30 يوم'},
+loginTitle:'كود المكتب',loginText:'اكتب كود المكتب مرة واحدة، والجهاز هيفتكره.',login:'افتح',badCode:'كود المكتب غلط.',network:'مفيش نت. جرب تاني.',
+k:{recv:'وصل',sorted:'اتفرز',photo:'وصل للتصوير',shop:'Draft على Shopify',major:'راح Major',back:'رجع من التصوير',wip:'لسه في الشغل',checks:'مراجعات مش مظبوطة'},
+h_now:'كل قطعة فين دلوقتي',h_time:'كل خطوة بتاخد قد إيه',timenote:'متوسط الوقت من ساعة ما القطعة دخلت السبت لحد ما خرجت، للقطع اللي خرجت في الفترة دي.',h_wait:'أكتر حاجات مستنية دلوقتي',waitnote:'أقدم قطع لسه قاعدة في كل سبت.',h_days:'القطع اللي اتنقلت كل يوم',h_drops:'الـ Drops',h_team:'شغل الفريق',h_checks:'مراجعات العدد',h_feed:'آخر حاجات حصلت',
+G:{NEW:'لسه متفرزش',IRON:'عايز مكوى',READY:'جاهز للتصوير',WASH:'الغسيل',CUT:'تصليح القطع',PHOTO:'التصوير',SHOP:'Draft على Shopify',MAJ:'Major'},
+B:{NEW:'لسه متفرزش',SNI:'Standard عايز مكوى',SNO:'Standard مش عايز مكوى',MNI:'Minor عايز مكوى',MNO:'Minor مش عايز مكوى',WASH:'عايز يتغسل: مستني',WASH_OUT:'في الغسيل',WASH_DONE:'اتغسل، يتفرز تاني',CUT:'عايز تصليح: مستني',CUT_OUT:'بيتصلح',CUT_DONE:'اتصلح، يتفرز تاني',MAJ:'Major',PHS:'تصوير Standard',PHM:'تصوير Minor',SHOP:'Draft على Shopify'},
+emp:{Asmahan:'أسمهان',Youssef:'يوسف',Adham:'أدهم',Mohamed:'محمد',Mona:'منى'},
+cols:{drop:'Drop',arrived:'وصل',total:'الإجمالي',unsorted:'متفرزش',wip:'في الشغل',done:'خلص',pct:'خلص %',sort:'وقت الفرز',age:'عمره'},
+tcols:{who:'الشخص',acts:'حركات',moved:'قطع اتنقلت',last:'آخر مرة'},
+dropDone:(d,p)=>`Drop ${d} · خلص ${p}%`,ofN:(a,n)=>`${a} من ${n}`,none:'مفيش حاجة في الفترة دي.',noDrops:'مفيش Drops لسه.',stillSorting:'لسه بيتفرز',
+logDrop:(d,q)=>`وصل Drop ${d}: ${q} قطعة`,logUndo:(q,f,t)=>`تراجع: ${q} رجعوا من ${f} لـ ${t}`,logMove:(q,f,t)=>`${q} من ${f} لـ ${t}`,logAdjust:(d,a,b)=>`إجمالي Drop ${d} اتغير: ${a} ← ${b}`,logCheck:(b,c,e)=>`مراجعة ${b}: اتعد ${c}، والأبلكيشن كان بيقول ${e}`,
+n:c=>`${c} قطعة`,min:'دقيقة',h:'ساعة',d:'يوم',foot:'للعرض بس. مفيش حاجة تتغير من الصفحة دي.',locale:'ar-EG-u-nu-latn',allOk:'كل المراجعات طلعت مظبوطة.',dropTag:d=>`Drop ${d}`}};
+const CFG=window.SB_CONFIG||{};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let lang=ls.get('sb-lang')||'en',code=ls.get('sb-code'),days=Number(ls.get('sb-dash-days'))||7,D=null,synced=null,offline=false;
+if(![1,7,30].includes(days))days=7;
+const T=()=>L10N[lang],$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let fmt,fmtS,fmtD;const setFmt=()=>{const l=T().locale;fmt=new Intl.DateTimeFormat(l,{timeZone:'Africa/Cairo',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});fmtS=new Intl.DateTimeFormat(l,{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'});fmtD=new Intl.DateTimeFormat(l,{timeZone:'Africa/Cairo',day:'numeric',month:'short'})};setFmt();
+const dayKey=ms=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(new Date(ms));
+const dur=ms=>{const L=T(),m=Math.round(ms/60000);if(m<60)return m+' '+L.min;const h=Math.floor(m/60);if(h<48)return h+' '+L.h+' '+(m%60)+' '+L.min;return Math.floor(h/24)+' '+L.d+' '+(h%24)+' '+L.h};
+const en=w=>T().emp[w]||w;
+const GROUPS=[['NEW',['NEW'],'#8a847c'],['IRON',['SNI','MNI'],'#e0a526'],['READY',['SNO','MNO'],'#3f7fb5'],['WASH',['WASH','WASH_OUT','WASH_DONE'],'#4bb3c4'],['CUT',['CUT','CUT_OUT','CUT_DONE'],'#9a6ac4'],['PHOTO',['PHS','PHM'],'#d2602f'],['SHOP',['SHOP'],'#1d8a46'],['MAJ',['MAJ'],'#3a3631']];
+const TIMED=['NEW','SNI','MNI','WASH','WASH_OUT','WASH_DONE','CUT','CUT_OUT','CUT_DONE','SNO','MNO','PHS','PHM'];
+async function rpc(fn,args){let r;try{r=await fetch(CFG.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...args})})}catch(e){throw new Error('NETWORK')}let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.message)||'HTTP_'+r.status);return j}
+
+/* FIFO: pair each garment leaving a basket with the earliest one that came in */
+function flow(log,sub){const ins=[],outs=[];for(const e of log){if(e.k==='check')continue;if(e.to===sub)ins.push({at:e.at,n:e.qty});if(e.from===sub)outs.push({at:e.at,n:e.qty})}
+const q=ins.map(x=>({...x}));const done=[];for(const o of outs){let r=o.n;while(r>0&&q.length){const i=q[0],t=Math.min(r,i.n);done.push({out:o.at,ms:o.at-i.at,n:t});i.n-=t;r-=t;if(!i.n)q.shift()}}return{done,left:q}}
+
+function render(){
+const L=T(),H=document.documentElement;H.lang=lang;H.dir=lang==='ar'?'rtl':'ltr';document.title=L.title;
+document.body.className=code&&D?'in':'out';
+if(!code||!D){$('lgtitle').textContent=L.loginTitle;$('lgtext').textContent=L.loginText;$('dologin').textContent=L.login;$('code').setAttribute('aria-label',L.loginTitle);return}
+$('title').textContent=L.title;$('lang').textContent=L.lang;$('foot').textContent=L.foot;
+for(const k of ['h_now','h_time','timenote','h_wait','waitnote','h_days','h_drops','h_team','h_checks','h_feed'])$(k).textContent=L[k];
+$('sync').textContent=offline?L.offline:synced?L.live(fmtS.format(new Date(synced))):'';$('sync').className=offline?'bad':'';
+$('range').innerHTML=[1,7,30].map(d=>`<button type="button" data-days="${d}" aria-pressed="${d===days}">${L.range[d]}</button>`).join('');
+const now=D.now,since=days===1?new Date(dayKey(now)+'T00:00:00+02:00').getTime():now-days*864e5;
+const bal={};for(const x of D.bal)(bal[x.d]||(bal[x.d]={}))[x.b]=x.n;
+const cnt=(d,ids)=>ids.reduce((s,b)=>s+((bal[d]||{})[b]||0),0);
+const byDrop={};for(const e of D.log)(byDrop[e.drop]||(byDrop[e.drop]=[])).push(e);
+const inR=D.log.filter(e=>e.at>=since);
+const net=(set,dir)=>{let s=0;for(const e of inR){if(e.k==='move'&&set.includes(e[dir])&&!set.includes(e[dir==='to'?'from':'to']))s+=e.qty;if(e.k==='undo'&&set.includes(e[dir==='to'?'from':'to'])&&!set.includes(e[dir]))s-=e.qty}return s};
+let recv=0;for(const e of inR){if(e.k==='drop')recv+=e.qty;if(e.k==='adjust')recv+=e.nw-e.old}
+const sorted=net(['NEW'],'from'),photo=net(['PHS','PHM'],'to'),shop=net(['SHOP'],'to'),major=net(['MAJ'],'to');
+let back=0;for(const e of inR){if(e.k==='move'&&['PHS','PHM'].includes(e.from)&&e.to!=='SHOP')back+=e.qty;if(e.k==='undo'&&['PHS','PHM'].includes(e.to)&&e.from!=='SHOP')back-=e.qty}
+const open=D.drops.filter(d=>d.n>cnt(d.no,['SHOP','MAJ']));
+const wip=open.reduce((s,d)=>s+d.n-cnt(d.no,['SHOP','MAJ']),0);
+const checks=inR.filter(e=>e.k==='check'),bad=checks.filter(e=>e.counted!==e.expected);
+const K=L.k;
+$('kpis').innerHTML=[[K.recv,recv],[K.sorted,sorted],[K.photo,photo],[K.shop,shop],[K.major,major],[K.back,back],[K.wip,wip,1],[K.checks,bad.length,bad.length?2:0]].map(([l,v,h])=>`<div class="kpi${h===2?' hot':''}"><span class="small">${esc(l)}</span><b>${v}</b></div>`).join('');
+/* where everything is now: one bar per unfinished drop (or latest) */
+const showDrops=(open.length?open:D.drops.slice(-1)).slice().reverse();
+$('now').innerHTML=showDrops.length?showDrops.map(d=>{const parts=GROUPS.map(([g,ids,c])=>[g,cnt(d.no,ids),c]);const pct=d.n?Math.round(cnt(d.no,['SHOP','MAJ'])/d.n*100):0;
+return `<div class="drow"><div class="top"><b>${esc(L.dropDone(d.no,pct))}</b><span class="small">${esc(L.n(d.n))}</span></div><div class="stack" role="img" aria-label="${esc(parts.filter(p=>p[1]).map(p=>L.G[p[0]]+' '+p[1]).join(', '))}">${parts.filter(p=>p[1]>0).map(([g,v,c])=>`<span style="width:${v/d.n*100}%;background:${c}" title="${esc(L.G[g])}: ${v}"></span>`).join('')}</div><div class="legend">${parts.filter(p=>p[1]>0).map(([g,v,c])=>`<span><i style="background:${c}"></i>${esc(L.G[g])} <b>${v}</b></span>`).join('')}</div></div>`}).join(''):`<p class="small">${L.noDrops}</p>`;
+/* timing per step */
+const tm={},wt={};for(const id of TIMED){tm[id]={ms:0,n:0};wt[id]=null}
+for(const [d,log] of Object.entries(byDrop)){for(const id of TIMED){const f=flow(log,id);for(const x of f.done)if(x.out>=since){tm[id].ms+=x.ms*x.n;tm[id].n+=x.n}if(f.left.length){const o=f.left[0],n=f.left.reduce((s,x)=>s+x.n,0);if(!wt[id])wt[id]={at:o.at,n};else{wt[id].n+=n;wt[id].at=Math.min(wt[id].at,o.at)}}}}
+const tl=TIMED.filter(id=>tm[id].n).map(id=>[id,tm[id].ms/tm[id].n,tm[id].n]),tmax=Math.max(1,...tl.map(x=>x[1]));
+$('time').innerHTML=tl.length?tl.map(([id,ms,n])=>`<div class="bar"><span>${esc(L.B[id])}</span><span class="tr"><span style="width:${ms/tmax*100}%"></span></span><span><b>${dur(ms)}</b> <span class="small">(${n})</span></span></div>`).join(''):`<p class="small">${L.none}</p>`;
+const wl=TIMED.filter(id=>wt[id]).map(id=>[id,now-wt[id].at,wt[id].n,wt[id].d]).sort((a,b)=>b[1]-a[1]).slice(0,8),wmax=Math.max(1,...wl.map(x=>x[1]));
+$('wait').innerHTML=wl.length?wl.map(([id,ms,n,d],i)=>`<div class="bar${i===0&&ms>864e5?' warn':''}"><span>${esc(L.B[id])}</span><span class="tr"><span style="width:${ms/wmax*100}%"></span></span><span><b>${dur(ms)}</b> <span class="small">· ${esc(L.n(n))}</span></span></div>`).join(''):`<p class="small">${L.none}</p>`;
+/* per day */
+const nd=days===1?1:days,dk=[];for(let i=nd-1;i>=0;i--)dk.push(dayKey(now-i*864e5));
+const per={};for(const k of dk)per[k]=0;for(const e of inR)if(e.k==='move'&&per[dayKey(e.at)]!=null)per[dayKey(e.at)]+=e.qty;
+const pmax=Math.max(1,...Object.values(per)),showLab=dk.length<=10;
+$('days').innerHTML=dk.map((k,i)=>`<div title="${k}: ${per[k]}"><b style="font-size:10px;color:var(--ink)">${per[k]||''}</b><span style="height:${per[k]/pmax*85}%"></span>${showLab||i%5===0||i===dk.length-1?esc(fmtD.format(new Date(k+'T12:00:00+02:00'))):'&nbsp;'}</div>`).join('');
+/* drops table */
+const C=L.cols;
+$('drops').innerHTML=D.drops.length?`<thead><tr><th>${C.drop}</th><th>${C.arrived}</th><th class="n">${C.total}</th><th class="n">${C.unsorted}</th><th class="n">${C.wip}</th><th class="n">${C.done}</th><th class="n">${C.pct}</th><th>${C.sort}</th></tr></thead><tbody>`+D.drops.slice().reverse().slice(0,12).map(d=>{const un=cnt(d.no,['NEW']),dn=cnt(d.no,['SHOP','MAJ']),log=byDrop[d.no]||[];let st='';if(un===0){const last=log.filter(e=>e.from==='NEW'&&e.k==='move').at(-1);st=last?dur(last.at-d.at):''}else st=L.stillSorting;
+return `<tr><td><b>${d.no}</b></td><td>${esc(fmt.format(new Date(d.at)))}</td><td class="n">${d.n}</td><td class="n">${un}</td><td class="n">${d.n-un-dn}</td><td class="n">${dn}</td><td class="n">${d.n?Math.round(dn/d.n*100):0}%</td><td>${esc(st)}</td></tr>`}).join('')+'</tbody>':`<tr><td class="small">${L.noDrops}</td></tr>`;
+/* team */
+const tw={};for(const e of inR){const t=tw[e.who]||(tw[e.who]={a:0,m:0,last:0});t.a++;if(e.k==='move')t.m+=e.qty;t.last=Math.max(t.last,e.at)}
+const TC=L.tcols,tr=Object.entries(tw).sort((a,b)=>b[1].m-a[1].m);
+$('team').innerHTML=tr.length?`<thead><tr><th>${TC.who}</th><th class="n">${TC.acts}</th><th class="n">${TC.moved}</th><th>${TC.last}</th></tr></thead><tbody>`+tr.map(([w,t])=>`<tr><td>${esc(en(w))}</td><td class="n">${t.a}</td><td class="n">${t.m}</td><td>${esc(fmt.format(new Date(t.last)))}</td></tr>`).join('')+'</tbody>':`<tr><td class="small">${L.none}</td></tr>`;
+/* checks */
+const lt=e=>e.k==='check'?L.logCheck(L.B[e.to]||e.to,e.counted,e.expected):e.k==='adjust'?L.logAdjust(e.drop,e.old,e.nw):e.k==='drop'?L.logDrop(e.drop,e.qty):e.k==='undo'?L.logUndo(e.qty,L.B[e.from]||e.from,L.B[e.to]||e.to):L.logMove(e.qty,L.B[e.from]||e.from,L.B[e.to]||e.to);
+$('checks').innerHTML=checks.length?checks.slice().reverse().slice(0,12).map(e=>`<li><span class="t">${esc(fmt.format(new Date(e.at)))}</span><span>${esc(L.dropTag(e.drop))} · ${esc(lt(e))} <span class="${e.counted===e.expected?'ok':'bad'}">${e.counted===e.expected?'✓':'⚠'}</span> · ${esc(en(e.who))}</span></li>`).join(''):`<li class="small">${L.none}</li>`;
+const feed=D.log.slice().sort((a,b)=>b.id-a.id).slice(0,15);
+$('feed').innerHTML=feed.length?feed.map(e=>`<li><span class="t">${esc(fmt.format(new Date(e.at)))}</span><span>${esc(L.dropTag(e.drop))} · ${esc(lt(e))} · ${esc(en(e.who))}</span></li>`).join(''):`<li class="small">${L.none}</li>`;
+}
+async function load(){try{D=await rpc('app_dashboard',{p_days:Math.max(days,7)});synced=Date.now();offline=false}catch(e){if(e.message==='BAD_CODE'){code=null;ls.set('sb-code',null);D=null;render();$('lgmsg').innerHTML=`<div class="msg">${esc(T().badCode)}</div>`;return}offline=true;if(!D)$('lgmsg').innerHTML=`<div class="msg">${esc(T().network)}</div>`}render()}
+async function login(){const c=$('code').value.trim();if(!c)return;code=c;$('dologin').disabled=true;await load();$('dologin').disabled=false;if(D)ls.set('sb-code',c)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;
+if(t.dataset.days){days=Number(t.dataset.days);ls.set('sb-dash-days',String(days));render();if(days===30)load();return}
+if(t.id==='lang'){lang=lang==='en'?'ar':'en';ls.set('sb-lang',lang);setFmt();render();return}
+if(t.id==='dologin')login()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='code'){ev.preventDefault();login()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&code)load()});
+setInterval(()=>{if(!document.hidden&&code)load()},60000);
+render();if(code)load();
+}
+</script>
+</body>
+</html>
