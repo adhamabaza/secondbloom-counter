@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Second Bloom operations</title>
+<title>تشغيل سكند بلوم</title>
 <meta name="theme-color" content="#c8371e">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,7 +67,7 @@ ul.feed .t{color:var(--mute);flex:none;min-width:9em;font-size:12px}
 <body>
 <div id="login"><div class="login"><h1 id="lgtitle"></h1><p class="small" id="lgtext"></p><div id="lgmsg"></div><input id="code" type="password" autocomplete="current-password"><button type="button" id="dologin"></button></div></div>
 <div class="wrap" id="app">
-<div class="head"><div><h1 id="title"></h1><div id="sync"></div></div><div class="btns" id="range"></div><button type="button" id="lang"></button></div>
+<div class="head"><div><h1 id="title"></h1><div id="sync"></div></div><div class="btns" id="range"></div><button type="button" id="lang" hidden></button></div>
 <div class="kpis" id="kpis"></div>
 <div class="grid2">
 <div class="card"><h2 id="h_now"></h2><div id="now"></div></div>
@@ -111,21 +111,21 @@ tcols:{who:'Person',acts:'Actions',moved:'Garments moved',last:'Last active'},
 dropDone:(d,p)=>`Drop ${d} · ${p}% done`,ofN:(a,n)=>`${a} of ${n}`,none:'Nothing yet in this period.',noDrops:'No drops yet.',stillSorting:'still sorting',
 logDrop:(d,q)=>`Drop ${d} received: ${q} garments`,logUndo:(q,f,t)=>`Undo: ${q} back from ${f} to ${t}`,logMove:(q,f,t)=>`${q} from ${f} to ${t}`,logAdjust:(d,a,b)=>`Drop ${d} total changed: ${a} → ${b}`,logCheck:(b,c,e)=>`Count check, ${b}: counted ${c}, app said ${e}`,
 n:c=>`${c} garments`,min:'min',h:'h',d:'d',foot:'Read only. Nothing can be changed from this page.',locale:'en-GB',allOk:'All count checks matched.',dropTag:d=>`Drop ${d}`},
-ar:{title:'تشغيل Second Bloom',live:t=>`متصل · آخر تحديث ${t} · بيتحدث كل دقيقة`,offline:'مفيش نت. بيحاول تاني…',lang:'English',range:{1:'النهارده',7:'آخر 7 أيام',30:'آخر 30 يوم'},
+ar:{title:'تشغيل سكند بلوم',live:t=>`متصل · آخر تحديث ${t} · بيتحدث كل دقيقة`,offline:'مفيش نت. بيحاول تاني…',lang:'',range:{1:'النهارده',7:'آخر 7 أيام',30:'آخر 30 يوم'},
 loginTitle:'كود المكتب',loginText:'اكتب كود المكتب مرة واحدة، والجهاز هيفتكره.',login:'افتح',badCode:'كود المكتب غلط.',network:'مفيش نت. جرب تاني.',
-k:{recv:'وصل',sorted:'اتفرز',photo:'وصل للتصوير',shop:'Draft على Shopify',major:'راح Major',back:'رجع من التصوير',wip:'لسه في الشغل',checks:'مراجعات مش مظبوطة'},
-h_now:'كل قطعة فين دلوقتي',h_time:'كل خطوة بتاخد قد إيه',timenote:'متوسط الوقت من ساعة ما القطعة دخلت السبت لحد ما خرجت، للقطع اللي خرجت في الفترة دي.',h_wait:'أكتر حاجات مستنية دلوقتي',waitnote:'أقدم قطع لسه قاعدة في كل سبت.',h_days:'القطع اللي اتنقلت كل يوم',h_drops:'الـ Drops',h_team:'شغل الفريق',h_checks:'مراجعات العدد',h_feed:'آخر حاجات حصلت',
-G:{NEW:'لسه متفرزش',IRON:'عايز مكوى',READY:'جاهز للتصوير',WASH:'الغسيل',CUT:'تصليح القطع',PHOTO:'التصوير',SHOP:'Draft على Shopify',MAJ:'Major'},
-B:{NEW:'لسه متفرزش',SNI:'Standard عايز مكوى',SNO:'Standard مش عايز مكوى',MNI:'Minor عايز مكوى',MNO:'Minor مش عايز مكوى',WASH:'عايز يتغسل: مستني',WASH_OUT:'في الغسيل',WASH_DONE:'اتغسل، يتفرز تاني',CUT:'عايز تصليح: مستني',CUT_OUT:'بيتصلح',CUT_DONE:'اتصلح، يتفرز تاني',MAJ:'Major',PHS:'تصوير Standard',PHM:'تصوير Minor',SHOP:'Draft على Shopify'},
+k:{recv:'وصل',sorted:'اتفرز',photo:'وصل للتصوير',shop:'متسجل على شوبيفاي',major:'راح هالك',back:'رجع من التصوير',wip:'لسه في الشغل',checks:'مراجعات مش مظبوطة'},
+h_now:'كل قطعة فين دلوقتي',h_time:'كل خطوة بتاخد قد إيه',timenote:'متوسط الوقت من ساعة ما القطعة دخلت السبت لحد ما خرجت، للقطع اللي خرجت في الفترة دي.',h_wait:'أكتر حاجات مستنية دلوقتي',waitnote:'أقدم قطع لسه قاعدة في كل سبت.',h_days:'القطع اللي اتنقلت كل يوم',h_drops:'الدروبات',h_team:'شغل الفريق',h_checks:'مراجعات العدد',h_feed:'آخر حاجات حصلت',
+G:{NEW:'لسه متفرزش',IRON:'عايز مكوى',READY:'جاهز للتصوير',WASH:'التنضيف',CUT:'تصليح القطع',PHOTO:'التصوير',SHOP:'متسجل على شوبيفاي',MAJ:'هالك'},
+B:{NEW:'لسه متفرزش',SNI:'سليم عايز مكواه',SNO:'سليم مش عايز مكواه',MNI:'معيوب عايز مكواه',MNO:'معيوب مش عايز مكواه',WASH:'عايز تنضيف: مستني',WASH_OUT:'في التنضيف',WASH_DONE:'اتنضف، يتفرز تاني',CUT:'عايز تصليح: مستني',CUT_OUT:'بيتصلح',CUT_DONE:'اتصلح، يتفرز تاني',MAJ:'هالك',PHS:'تصوير سليم',PHM:'تصوير معيوب',SHOP:'متسجل على شوبيفاي'},
 emp:{Asmahan:'أسمهان',Youssef:'يوسف',Adham:'أدهم',Mohamed:'محمد',Mona:'منى'},
-cols:{drop:'Drop',arrived:'وصل',total:'الإجمالي',unsorted:'متفرزش',wip:'في الشغل',done:'خلص',pct:'خلص %',sort:'وقت الفرز',age:'عمره'},
+cols:{drop:'دروب',arrived:'وصل',total:'الإجمالي',unsorted:'متفرزش',wip:'في الشغل',done:'خلص',pct:'خلص %',sort:'وقت الفرز',age:'عمره'},
 tcols:{who:'الشخص',acts:'حركات',moved:'قطع اتنقلت',last:'آخر مرة'},
-dropDone:(d,p)=>`Drop ${d} · خلص ${p}%`,ofN:(a,n)=>`${a} من ${n}`,none:'مفيش حاجة في الفترة دي.',noDrops:'مفيش Drops لسه.',stillSorting:'لسه بيتفرز',
-logDrop:(d,q)=>`وصل Drop ${d}: ${q} قطعة`,logUndo:(q,f,t)=>`تراجع: ${q} رجعوا من ${f} لـ ${t}`,logMove:(q,f,t)=>`${q} من ${f} لـ ${t}`,logAdjust:(d,a,b)=>`إجمالي Drop ${d} اتغير: ${a} ← ${b}`,logCheck:(b,c,e)=>`مراجعة ${b}: اتعد ${c}، والأبلكيشن كان بيقول ${e}`,
-n:c=>`${c} قطعة`,min:'دقيقة',h:'ساعة',d:'يوم',foot:'للعرض بس. مفيش حاجة تتغير من الصفحة دي.',locale:'ar-EG-u-nu-latn',allOk:'كل المراجعات طلعت مظبوطة.',dropTag:d=>`Drop ${d}`}};
+dropDone:(d,p)=>`دروب ${d} · خلص ${p}%`,ofN:(a,n)=>`${a} من ${n}`,none:'مفيش حاجة في الفترة دي.',noDrops:'مفيش دروبات لسه.',stillSorting:'لسه بيتفرز',
+logDrop:(d,q)=>`وصل دروب ${d}: ${q} قطعة`,logUndo:(q,f,t)=>`تراجع: ${q} رجعوا من ${f} لـ ${t}`,logMove:(q,f,t)=>`${q} من ${f} لـ ${t}`,logAdjust:(d,a,b)=>`إجمالي دروب ${d} اتغير: ${a} ← ${b}`,logCheck:(b,c,e)=>`مراجعة ${b}: اتعد ${c}، والأبلكيشن كان بيقول ${e}`,
+n:c=>`${c} قطعة`,min:'دقيقة',h:'ساعة',d:'يوم',foot:'للعرض بس. مفيش حاجة تتغير من الصفحة دي.',locale:'ar-EG-u-nu-latn',allOk:'كل المراجعات طلعت مظبوطة.',dropTag:d=>`دروب ${d}`}};
 const CFG=window.SB_CONFIG||{};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-let lang=ls.get('sb-lang')||'en',code=ls.get('sb-code'),days=Number(ls.get('sb-dash-days'))||7,D=null,synced=null,offline=false;
+let lang='ar',code=ls.get('sb-code'),days=Number(ls.get('sb-dash-days'))||7,D=null,synced=null,offline=false;
 if(![1,7,30].includes(days))days=7;
 const T=()=>L10N[lang],$=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

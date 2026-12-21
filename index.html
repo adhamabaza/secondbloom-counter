@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Second Bloom counter</title>
+<title>عدّاد سكند بلوم</title>
 <meta name="claude:search" content="A garment counter app for a secondhand clothing workflow. A big drop counter shows garments not yet sorted, and ten basket tiles go up and down as garments are put in, taken out, or dragged from one basket to another. Each basket has its own page and printable QR code for a quick count check, and every move is listed with its time and who made it, like a stock ledger.">
 <meta name="theme-color" content="#c8371e">
 <link rel="icon" href="data:,">
@@ -113,7 +113,7 @@ ul.log button{min-height:36px;padding:2px 12px;font-size:14px}
 </head>
 <body>
 <div class="wrap" id="main">
-<div class="head"><div><h1 id="t_title">Second Bloom counter</h1><div id="sync"></div></div><button type="button" class="ghost" id="lang">العربية</button></div>
+<div class="head"><div><h1 id="t_title"></h1><div id="sync"></div></div><button type="button" class="ghost" id="lang" hidden></button></div>
 <div class="top">
 <label for="emp"><span id="t_who"></span><select id="emp"></select></label>
 <label for="drop"><span id="t_drop"></span><select id="drop"></select></label>
@@ -130,11 +130,11 @@ ul.log button{min-height:36px;padding:2px 12px;font-size:14px}
 </div>
 
 <div id="qrpage"><div class="wrap"><div class="head noprint"><h1 id="qrtitle"></h1><span style="display:flex;gap:6px"><button type="button" id="print"></button><button type="button" class="ghost" id="qrback"></button></span></div><p class="small noprint" id="qrtext"></p><div class="noprint" id="qrnote"></div><div class="qrgrid" id="qrgrid"></div></div></div>
-<div id="login"><div class="login"><h1 id="lgtitle"></h1><p class="small" id="lgtext"></p><div id="lgmsg"></div><input id="code" type="password" autocomplete="current-password"><div class="row"><button type="button" id="dologin"></button><button type="button" class="ghost" id="lglang"></button></div></div></div>
+<div id="login"><div class="login"><h1 id="lgtitle"></h1><p class="small" id="lgtext"></p><div id="lgmsg"></div><input id="code" type="password" autocomplete="current-password"><div class="row"><button type="button" id="dologin"></button><button type="button" class="ghost" id="lglang" hidden></button></div></div></div>
 <div id="ghost"></div>
 <div id="note" aria-live="polite"></div>
 <div id="shade"></div>
-<div id="sheet" role="dialog" aria-modal="true" aria-label="Basket"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="السبت"></div>
 
 <script>
 // Second Bloom counter settings.
@@ -2467,28 +2467,28 @@ pick:'Tap where the garments came from.',pickTo:'Tap where the garments are goin
 editDrop:'Edit total',edTitle:d=>`Edit total of drop ${d}`,edText:(n,s)=>`Now ${n}. ${s} are already sorted into baskets, so the total can't go below ${s}. The change is saved in the history.`,edSave:'Save new total',edLow:s=>`Not possible: ${s} garments are already sorted, so the total can't be less than ${s}.`,edSame:'That is the same number as now.',edDone:(a,b)=>`Total changed from ${a} to ${b}.`,allOk:(d,n)=>`All ${n} garments of drop ${d} are accounted for.`,sortedOf:(s,n)=>`${s} of ${n} sorted`,all:n=>`All (${n})`,confirmUndo:'Tap again to undo',older:'Show older',reset:'Reset test data',confirmReset:'Tap again to erase everything',noSource:'Nothing can be put in here right now.',noDest:'Nothing to take out right now.',
 qrBtn:'Basket QR codes',dash:'Owners\' dashboard',qrTitle:'Basket QR codes',qrText:'Print this page and stick each code on its basket. Scanning a code with the phone camera opens that basket.',print:'Print',back:'Back',printFail:'Printing is blocked in this preview. It works on the real app link.',qrTest:'These codes point to this test page.',
 live:t=>`Live · updated ${t}`,offline:'No connection. Retrying…',network:'No connection, so nothing was saved. Check the internet and tap Save again.',badCode:'Wrong office code.',loginTitle:'Office code',loginText:'Type the office code once. This phone will remember it.',login:'Open',logout:'Sign out this phone',unknown:c=>`Something went wrong (${c}). Nothing was saved.`,saving:'Saving…',noDropBasket:'No drop yet. Start a new drop first.'},
-ar:{title:'عدّاد Second Bloom',noteDemo:'نسخة تجربة: داتا مثال، متسجلة على الموبايل ده بس.',noteLive:'متشارك مع كل الفريق. كل حركة بتتسجل بالوقت والاسم.',who:'مين اللي بيعد',drop:'الـ Drop',total:'إجمالي كل اللي وصل:',drops:n=>`(في ${n} Drop)`,newdrop:'Drop جديد',hint:'دوس على أي سبت عشان تفتحه. عشان تنقل كل اللي فيه مرة واحدة، اسحبه وحطه على سبت تاني (على الموبايل: دوس مطوّل وبعدين اسحب، والصفحة هتنزل أو تطلع لوحدها لما توصل لآخر الشاشة).',history:'السجل',lang:'English',
-B:{SNI:'Standard عايز مكوى',SNO:'Standard مش عايز مكوى',MNI:'Minor عايز مكوى',MNO:'Minor مش عايز مكوى',WASH:'عايز يتغسل',CUT:'عايز تصليح قطع',MAJ:'Major',PHS:'تصوير Standard',PHM:'تصوير Minor',SHOP:'Draft على Shopify'},
-ST:{WASH:['مستني الغسيل','في الغسيل','اتغسل'],CUT:['مستني التصليح','بيتصلح','اتصلح']},STs:['مستني','بره','خلص'],
+ar:{title:'عدّاد سكند بلوم',noteDemo:'نسخة تجربة: داتا مثال، متسجلة على الموبايل ده بس.',noteLive:'متشارك مع كل الفريق. كل حركة بتتسجل بالوقت والاسم.',who:'مين اللي بيعد',drop:'الدروب',total:'إجمالي كل اللي وصل:',drops:n=>`(في ${n} دروب)`,newdrop:'دروب جديد',hint:'دوس على أي سبت عشان تفتحه. عشان تنقل كل اللي فيه مرة واحدة، اسحبه وحطه على سبت تاني (على الموبايل: دوس مطوّل وبعدين اسحب، والصفحة هتنزل أو تطلع لوحدها لما توصل لآخر الشاشة).',history:'السجل',lang:'',
+B:{SNI:'سليم عايز مكواه',SNO:'سليم مش عايز مكواه',MNI:'معيوب عايز مكواه',MNO:'معيوب مش عايز مكواه',WASH:'عايز تنضيف',CUT:'عايز تصليح قطع',MAJ:'هالك',PHS:'تصوير سليم',PHM:'تصوير معيوب',SHOP:'متسجل على شوبيفاي'},
+ST:{WASH:['مستني التنضيف','في التنضيف','اتنضف'],CUT:['مستني التصليح','بيتصلح','اتصلح']},STs:['مستني','بره','خلص'],
 emp:{Asmahan:'أسمهان',Youssef:'يوسف',Adham:'أدهم',Mohamed:'محمد',Mona:'منى'},
 unsorted:'لسه متفرزش',sendOut:'ابعت',markDone:'خلص',avg:(st,d)=>`متوسط الوقت (${st}): ${d}`,min:'دقيقة',h:'ساعة',
-droplab:d=>`Drop ${d}: لسه متفرزش`,noDrop:'مفيش Drop لسه',dropsub:(t,w)=>`وصل ${t} وعدّه ${w}`,start:'دوس "Drop جديد" عشان تبدأ',dropOpt:(n,t)=>`Drop ${n} (${t})`,noDrops:'مفيش Drops لسه',
-check:(d,u,p,s,n)=>`مراجعة Drop ${d}: ${u} لسه متفرزش + ${p} في السبتات = ${s} من ${n}`,wrong:'فيه غلط',
-logDrop:(d,q)=>`وصل Drop ${d}: ${q} قطعة`,logUndo:(q,f,t)=>`تراجع: ${q} رجعوا من ${f} لـ ${t}`,logMove:(q,f,t)=>`${q} من ${f} لـ ${t}`,logAdjust:(d,a,b)=>`إجمالي Drop ${d} اتغير: ${a} ← ${b}`,logCheck:(b,c,e)=>`مراجعة ${b}: اتعد ${c}، والأبلكيشن كان بيقول ${e}`,undone:'(اتلغت)',by:w=>`${w}`,undo:'تراجع',nothing:'مفيش حاجة لسه.',
-ndTitle:'Drop جديد',ndText:'عد كل الهدوم اللي وصلت وبعدين احفظ. هتتضاف على الإجمالي وعلى عداد "لسه متفرزش" بتاع الـ Drop ده.',saveDrop:'احفظ الـ Drop',close:'اقفل',
-dropWho:(d,w)=>`Drop ${d} · ${w}`,cameFrom:'جاية منين',goingTo:'رايحة فين',takeFrom:'هتطلّع منين',howMany:'كام قطعة',save:'احفظ',less:'أقل',more:'أكتر',
+droplab:d=>`دروب ${d}: لسه متفرزش`,noDrop:'مفيش دروب لسه',dropsub:(t,w)=>`وصل ${t} وعدّه ${w}`,start:'دوس "دروب جديد" عشان تبدأ',dropOpt:(n,t)=>`دروب ${n} (${t})`,noDrops:'مفيش دروبات لسه',
+check:(d,u,p,s,n)=>`مراجعة دروب ${d}: ${u} لسه متفرزش + ${p} في السبتات = ${s} من ${n}`,wrong:'فيه غلط',
+logDrop:(d,q)=>`وصل دروب ${d}: ${q} قطعة`,logUndo:(q,f,t)=>`تراجع: ${q} رجعوا من ${f} لـ ${t}`,logMove:(q,f,t)=>`${q} من ${f} لـ ${t}`,logAdjust:(d,a,b)=>`إجمالي دروب ${d} اتغير: ${a} ← ${b}`,logCheck:(b,c,e)=>`مراجعة ${b}: اتعد ${c}، والأبلكيشن كان بيقول ${e}`,undone:'(اتلغت)',by:w=>`${w}`,undo:'تراجع',nothing:'مفيش حاجة لسه.',
+ndTitle:'دروب جديد',ndText:'عد كل الهدوم اللي وصلت وبعدين احفظ. هتتضاف على الإجمالي وعلى عداد "لسه متفرزش" بتاع الدروب ده.',saveDrop:'احفظ الدروب',close:'اقفل',
+dropWho:(d,w)=>`دروب ${d} · ${w}`,cameFrom:'جاية منين',goingTo:'رايحة فين',takeFrom:'هتطلّع منين',howMany:'كام قطعة',save:'احفظ',less:'أقل',more:'أكتر',
 tabIn:'حط فيه',tabOut:'طلّع منه',tabCheck:'راجع العدد',inThis:'في السبت ده',stageMove:(a,b)=>`من "${a}" لـ "${b}"`,
-otherDrops:'وفيه كمان من Drops تانية:',recent:'آخر حاجات في السبت ده',
-checkText:d=>`عد هدوم Drop ${d} اللي في السبت ده دلوقتي واحفظ. ده مش بيغير أي رقم، بيتسجل بس عشان أدهم يشوفه.`,checkStaged:' متعدش اللي اتبعتوا بره.',counted:'عديت',saveCount:'احفظ العدد',checkOk:n=>`✓ مظبوط: ${n} قطعة. اتسجل.`,checkBad:(e,c)=>`مش مظبوط: الأبلكيشن بيقول ${e} وانت عديت ${c}. اتسجل عشان أدهم يراجعه. عد تاني لو مش متأكد.`,
-pick:'اختار الهدوم جاية منين.',pickTo:'اختار الهدوم رايحة فين.',only:(t,l)=>`مينفعش: ${t} بياخد بس من ${l}.`,mustDone:f=>`مينفعش: لازم تدوس "خلص" على الهدوم اللي في "${f}" الأول.`,notAllowed:'مينفعش النقل بين السبتات دي.',qty:'اكتب عدد القطع، رقم صحيح أكبر من صفر.',cnt:'اكتب عدد القطع اللي عديتها (صفر أو أكتر).',notEnough:(f,h,d)=>`مينفعش: ${f} فيه ${h} قطعة بس في Drop ${d}.`,saved:(n,f,t,w)=>`اتحفظ: ${n} من ${f} لـ ${t}، ${w}.`,cantUndo:'مينفعش تتراجع: الهدوم دي اتنقلت خلاص لمكان تاني.',undoneMsg:'اتلغت. الحركتين لسه موجودين في السجل.',already:'اتعملت خلاص.',dropQty:'اكتب عدد الهدوم اللي وصلت.',nothingDone:(st,b)=>`مفيش هدوم "${st}" لسه في ${b}. دوس "خلص" الأول.`,ghost:(n,f)=>`${n} من ${f}`,moveAll:(q,f)=>`هتنقل الكل: ${q} من ${f}. غيّر الرقم لو عايز وبعدين احفظ.`,goIn:st=>` هيدخلوا "${st}".`,join:'، ',locale:'ar-EG-u-nu-latn',
-editDrop:'عدّل الإجمالي',edTitle:d=>`عدّل إجمالي Drop ${d}`,edText:(n,s)=>`دلوقتي ${n}. اتفرز ${s} خلاص في السبتات، فالإجمالي مينفعش يقل عن ${s}. التعديل بيتسجل في السجل.`,edSave:'احفظ الإجمالي الجديد',edLow:s=>`مينفعش: اتفرز ${s} قطعة خلاص، فالإجمالي مينفعش يبقى أقل من ${s}.`,edSame:'ده نفس الرقم اللي موجود.',edDone:(a,b)=>`الإجمالي اتغير من ${a} لـ ${b}.`,allOk:(d,n)=>`كل الـ ${n} قطعة في Drop ${d} محسوبين.`,sortedOf:(s,n)=>`اتفرز ${s} من ${n}`,all:n=>`الكل (${n})`,confirmUndo:'دوس تاني عشان تتراجع',older:'اعرض القديم',reset:'امسح داتا التجربة',confirmReset:'دوس تاني عشان تمسح كله',noSource:'مفيش هدوم ممكن تتحط هنا دلوقتي.',noDest:'مفيش حاجة تطلع دلوقتي.',
-qrBtn:'QR السبتات',dash:'لوحة المتابعة',qrTitle:'QR codes للسبتات',qrText:'اطبع الصفحة دي والزق كل كود على السبت بتاعه. لما تصور الكود بكاميرا الموبايل هيفتح السبت ده على طول.',print:'اطبع',back:'رجوع',printFail:'الطباعة مقفولة في نسخة التجربة دي، بتشتغل على لينك الأبلكيشن الحقيقي.',qrTest:'الأكواد دي بتفتح صفحة التجربة دي.',
-live:t=>`متصل · آخر تحديث ${t}`,offline:'مفيش نت. بيحاول تاني…',network:'مفيش نت، ومتحفظش حاجة. اتأكد من النت ودوس احفظ تاني.',badCode:'كود المكتب غلط.',loginTitle:'كود المكتب',loginText:'اكتب كود المكتب مرة واحدة، والموبايل هيفتكره.',login:'افتح',logout:'اخرج من الموبايل ده',unknown:c=>`حصلت مشكلة (${c}). متحفظش حاجة.`,saving:'بيحفظ…',noDropBasket:'مفيش Drop لسه. ابدأ Drop جديد الأول.'}};
+otherDrops:'وفيه كمان من دروبات تانية:',recent:'آخر حاجات في السبت ده',
+checkText:d=>`عد هدوم دروب ${d} اللي في السبت ده دلوقتي واحفظ. ده مش بيغير أي رقم، بيتسجل بس عشان أدهم يشوفه.`,checkStaged:' متعدش اللي اتبعتوا بره.',counted:'عديت',saveCount:'احفظ العدد',checkOk:n=>`✓ مظبوط: ${n} قطعة. اتسجل.`,checkBad:(e,c)=>`مش مظبوط: الأبلكيشن بيقول ${e} وانت عديت ${c}. اتسجل عشان أدهم يراجعه. عد تاني لو مش متأكد.`,
+pick:'اختار الهدوم جاية منين.',pickTo:'اختار الهدوم رايحة فين.',only:(t,l)=>`مينفعش: ${t} بياخد بس من ${l}.`,mustDone:f=>`مينفعش: لازم تدوس "خلص" على الهدوم اللي في "${f}" الأول.`,notAllowed:'مينفعش النقل بين السبتات دي.',qty:'اكتب عدد القطع، رقم صحيح أكبر من صفر.',cnt:'اكتب عدد القطع اللي عديتها (صفر أو أكتر).',notEnough:(f,h,d)=>`مينفعش: ${f} فيه ${h} قطعة بس في دروب ${d}.`,saved:(n,f,t,w)=>`اتحفظ: ${n} من ${f} لـ ${t}، ${w}.`,cantUndo:'مينفعش تتراجع: الهدوم دي اتنقلت خلاص لمكان تاني.',undoneMsg:'اتلغت. الحركتين لسه موجودين في السجل.',already:'اتعملت خلاص.',dropQty:'اكتب عدد الهدوم اللي وصلت.',nothingDone:(st,b)=>`مفيش هدوم "${st}" لسه في ${b}. دوس "خلص" الأول.`,ghost:(n,f)=>`${n} من ${f}`,moveAll:(q,f)=>`هتنقل الكل: ${q} من ${f}. غيّر الرقم لو عايز وبعدين احفظ.`,goIn:st=>` هيدخلوا "${st}".`,join:'، ',locale:'ar-EG-u-nu-latn',
+editDrop:'عدّل الإجمالي',edTitle:d=>`عدّل إجمالي دروب ${d}`,edText:(n,s)=>`دلوقتي ${n}. اتفرز ${s} خلاص في السبتات، فالإجمالي مينفعش يقل عن ${s}. التعديل بيتسجل في السجل.`,edSave:'احفظ الإجمالي الجديد',edLow:s=>`مينفعش: اتفرز ${s} قطعة خلاص، فالإجمالي مينفعش يبقى أقل من ${s}.`,edSame:'ده نفس الرقم اللي موجود.',edDone:(a,b)=>`الإجمالي اتغير من ${a} لـ ${b}.`,allOk:(d,n)=>`كل الـ ${n} قطعة في دروب ${d} محسوبين.`,sortedOf:(s,n)=>`اتفرز ${s} من ${n}`,all:n=>`الكل (${n})`,confirmUndo:'دوس تاني عشان تتراجع',older:'اعرض القديم',reset:'امسح داتا التجربة',confirmReset:'دوس تاني عشان تمسح كله',noSource:'مفيش هدوم ممكن تتحط هنا دلوقتي.',noDest:'مفيش حاجة تطلع دلوقتي.',
+qrBtn:'أكواد السبتات',dash:'لوحة المتابعة',qrTitle:'أكواد السبتات',qrText:'اطبع الصفحة دي والزق كل كود على السبت بتاعه. لما تصور الكود بكاميرا الموبايل هيفتح السبت ده على طول.',print:'اطبع',back:'رجوع',printFail:'الطباعة مقفولة في نسخة التجربة دي، بتشتغل على لينك الأبلكيشن الحقيقي.',qrTest:'الأكواد دي بتفتح صفحة التجربة دي.',
+live:t=>`متصل · آخر تحديث ${t}`,offline:'مفيش نت. بيحاول تاني…',network:'مفيش نت، ومتحفظش حاجة. اتأكد من النت ودوس احفظ تاني.',badCode:'كود المكتب غلط.',loginTitle:'كود المكتب',loginText:'اكتب كود المكتب مرة واحدة، والموبايل هيفتكره.',login:'افتح',logout:'اخرج من الموبايل ده',unknown:c=>`حصلت مشكلة (${c}). متحفظش حاجة.`,saving:'بيحفظ…',noDropBasket:'مفيش دروب لسه. ابدأ دروب جديد الأول.'}};
 
 const CFG=window.SB_CONFIG||{};
 const REMOTE=!!(CFG.url&&CFG.key);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-let lang=ls.get('sb-lang')||'en';
+let lang='ar';
 const T=()=>L10N[lang];
 const EMPS=['Asmahan','Youssef','Adham','Mohamed','Mona'];
 const BIDS=['SNI','SNO','MNI','MNO','WASH','CUT','MAJ','PHS','PHM','SHOP'];
@@ -2623,7 +2623,7 @@ let h=`<p class="small" style="margin:0">${esc(L.dropWho(d,en(ui.emp)))}</p><div
 if(st){const s=L.ST[o],w=count(o,d),x=count(o+'_OUT',d),k=count(o+'_DONE',d),av=fifo(o+'_OUT');
 h+=`<div class="steps"><div><em>${w}</em>${esc(s[0])}<button type="button" class="ghost" data-stage="${o}_OUT"${w?'':' disabled'}>${L.sendOut}</button></div><div><em>${x}</em>${esc(s[1])}<button type="button" class="ghost" data-stage="${o}_DONE"${x?'':' disabled'}>${L.markDone}</button></div><div><em>${k}</em>${esc(s[2])}</div></div>${av!=null?`<p class="small">${esc(L.avg(s[1],dur(av)))}</p>`:''}`}
 const others=S.drops.filter(x=>x.no!==d).map(x=>[x.no,tileCount(o,x.no)]).filter(x=>x[1]>0);
-if(others.length)h+=`<p class="small">${L.otherDrops} ${others.map(([n,c])=>`Drop ${n}: <b>${c}</b>`).join(' · ')}</p>`;
+if(others.length)h+=`<p class="small">${L.otherDrops} ${others.map(([n,c])=>`دروب ${n}: <b>${c}</b>`).join(' · ')}</p>`;
 h+=`<div class="tabs" role="tablist">${[['in',L.tabIn],['out',L.tabOut],['check',L.tabCheck]].map(([k,t])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${ui.tab===k}">${t}</button>`).join('')}</div>`;
 h+=ui.msg?msgH(ui.msg):'';
 if(ui.tab==='stage'){h+=`<p><b>${esc(L.stageMove(name(ui.from),name(ui.to)))}</b></p>${qtyH(L.howMany,count(ui.from,d))}${btnsH('save',L.save)}`}
@@ -2640,10 +2640,10 @@ if(rec.length)h+=`<h2 style="font-size:15px;margin:18px 0 0">${L.recent}</h2><ul
 $('sheet').innerHTML=h}
 
 /* ---------- QR codes ---------- */
-function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2;let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2;let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="كود"><rect width="100%" height="100%" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
 const baseUrl=()=>(CFG.publicUrl||location.href).split('#')[0];
 function qrPage(){const L=T();$('qrtitle').textContent=L.qrTitle;$('qrtext').textContent=L.qrText;$('print').textContent=L.print;$('qrback').textContent=L.back;$('qrnote').innerHTML=REMOTE?'':`<p class="small">${L.qrTest}</p>`;
-if(qrPage.base!==baseUrl()){qrPage.base=baseUrl();$('qrgrid').innerHTML=BIDS.map(id=>{const u=qrPage.base+'#b-'+id.toLowerCase();return `<div class="qrc"><b>${esc(L10N.en.B[id])}</b><b class="ar">${esc(L10N.ar.B[id])}</b>${qrSvg(u)}<small>${esc(u)}</small></div>`}).join('')}}
+if(qrPage.base!==baseUrl()){qrPage.base=baseUrl();$('qrgrid').innerHTML=BIDS.map(id=>{const u=qrPage.base+'#b-'+id.toLowerCase();return `<div class="qrc"><b class="ar">${esc(L10N.ar.B[id])}</b>${qrSvg(u)}</div>`}).join('')}}
 
 /* ---------- actions ---------- */
 function openBasket(id,tab){$('sheet').scrollTop=0;ui.auto=false;ui.open=id;ui.tab=tab||'in';ui.to=null;ui.from=null;ui.qty='';ui.msg=null;ui.key=rid()}
