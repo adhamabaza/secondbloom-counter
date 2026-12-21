@@ -20,7 +20,7 @@ window.KB = {
   // A change bigger than this asks for Enter first (catches 250 typed instead of 25).
   confirmAbove: 100,
   // The key for each operation.
-  keys: {add:'+', remove:'-', pick:'*', undo:'/', set:'.', next:'PageDown', prev:'PageUp',
+  keys: {add:'+', remove:'-', move:'KeyM', pick:'*', undo:'/', set:'.', next:'PageDown', prev:'PageUp',
          person:'KeyP', create:'KeyN', rename:'KeyR', del:'Delete', export:'KeyE', setup:'KeyK'},
   // Second Bloom database. The key is the public one; the office code protects the data.
   url: 'https://dlnwdylgctgvymfemgij.supabase.co',
@@ -70,6 +70,7 @@ ul.log li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-templ
 .bk b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk .no{color:var(--mute);flex:none}
 .bk .n{font-size:32px;font-weight:700;line-height:1.1}
+.bk.to{border:2px dashed var(--good);box-shadow:0 0 0 3px var(--good)}
 .bk.on{border-color:var(--brick);box-shadow:inset 0 0 0 2px var(--brick)}
 
 #help{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
@@ -117,12 +118,13 @@ kbd{font:700 18px/1 "Schibsted Grotesk",system-ui,sans-serif;background:var(--pa
 /* ---------- words ---------- */
 const WORDS={
 ar:{title:'عدّاد الكيبورد',who:'اللي بيعد',log:'آخر الحركات',none:'مفيش حاجة لسه.',locale:'ar-EG-u-nu-latn',
- op:{add:'زوّد',remove:'نقّص',pick:'اختار سبت',undo:'تراجع',set:'خلّي العدد',next:'السبت اللي بعده',prev:'السبت اللي قبله',person:'غيّر الاسم',create:'سبت جديد',rename:'غيّر اسم السبت',del:'امسح السبت',export:'احفظ ملف إكسل',setup:'الإعدادات'},
+ op:{add:'زوّد',remove:'نقّص',move:'انقل لسبت تاني',pick:'اختار سبت',undo:'تراجع',set:'خلّي العدد',next:'السبت اللي بعده',prev:'السبت اللي قبله',person:'غيّر الاسم',create:'سبت جديد',rename:'غيّر اسم السبت',del:'امسح السبت',export:'احفظ ملف إكسل',setup:'الإعدادات'},
  arrows:'اتنقل بين السبتات',enter:'زوّد الرقم المكتوب',
  amount:'العدد',idle:(a,r)=>`${a} بتزوّد واحد، و ${r} بتنقّص واحد. أو اكتب الرقم الأول.`,typed:(n,a,r,s)=>`${a} تزوّد ${n}، أو ${r} تنقّص ${n}، أو ${s} تخلّي العدد ${n}`,
  pickT:'رقم السبت',pickH:'اكتب رقم السبت وبعدين Enter',pickOk:n=>`Enter يفتح: ${n}`,pickNo:'مفيش سبت بالرقم ده',
  bigT:'رقم كبير. متأكد؟',yesno:'Enter = أيوه، Esc = لأ',delT:n=>`تمسح السبت ده؟ فيه ${n}`,
  newT:'اسم السبت الجديد',renT:'الاسم الجديد للسبت',nameH:'اكتب الاسم وبعدين Enter. و Esc للإلغاء.',
+ mvT:b=>`تنقل من ${b} لفين؟`,mvH:'اكتب رقم السبت أو اختاره بالأسهم، وبعدين Enter',mvOk:(n,b)=>n?`Enter ينقل ${n} لـ ${b}`:`Enter يختار ${b}`,mvQ:(a,b)=>`كام قطعة من ${a} لـ ${b}؟`,mvQH:n=>`اكتب العدد وبعدين Enter. أو Enter لوحدها تنقل الكل (${n})`,mvSame:'ده نفس السبت. اختار سبت تاني.',mvEmpty:b=>`${b} فاضي، مفيش حاجة تتنقل`,mvOne:'لازم يكون فيه سبتين على الأقل',moved:(n,a,b)=>`نقلت ${n} من ${a} لـ ${b}`,mvBack:(n,a,b)=>`النقل اتلغى: ${n} رجعوا من ${a} لـ ${b}`,mvLow:(n,b)=>`متنقلتش: ${b} فيه ${n} بس`,
  ready:'جاهز',cancelled:'اتلغى',added:(n,b)=>`زوّدت ${n} في ${b}`,removed:(n,b)=>`نقّصت ${n} من ${b}`,setTo:(n,b)=>`${b} بقى ${n}`,same:(n,b)=>`${b} فيه ${n} أصلاً`,
  low:(n,b)=>`منقّصتش: ${b} فيه ${n} بس`,needNum:'اكتب الرقم الأول',needB:'اعمل سبت جديد الأول',undoneM:(d,b)=>`اتلغت حركة ${d} في ${b}`,noUndo:'مفيش حركة ليك تتلغي',cantUndo:'مينفعش تتراجع: العدد اتغير بعدها أو السبت اتمسح',
  opened:b=>`${b}`,created:(b,n)=>`${b} اتعمل برقم ${n}`,renamed:b=>`الاسم بقى ${b}`,deleted:b=>`${b} اتمسح`,taken:'في سبت تاني بنفس الاسم',noName:'اكتب الاسم الأول',gone:'السبت ده اتمسح من جهاز تاني',
@@ -133,14 +135,15 @@ ar:{title:'عدّاد الكيبورد',who:'اللي بيعد',log:'آخر ال
  setT:'الإعدادات',setP:'↑ ↓ للاختيار، Enter للتغيير، Backspace يرجّع الأساسي، Esc للخروج.',lang:'اللغة',langV:'العربية',sound:'الصوت',on:'شغال',offW:'مقفول',limit:'اسأل قبل رقم أكبر من',
  press:o=>`دوس الزرار الجديد لـ "${o}". و Esc للإلغاء.`,resv:k=>`${k} محجوز. اختار زرار تاني.`,now:(o,k)=>`"${o}" بقى ${k}`,swap:(o,k)=>`، و"${o}" راح على ${k}`,def:'رجعنا للأساسي.',typeLim:'اكتب الرقم وبعدين Enter.',badLim:'اكتب رقم أكبر من صفر.',
  away:'البرنامج مش سامع الكيبورد. دوس Alt + Tab عشان ترجع له.',dupT:'البرنامج مفتوح في صفحة تانية',dupP:'اقفل الصفحة التانية، ودي هتشتغل لوحدها.',
- csv:['الوقت','رقم السبت','السبت','اتمسح','النوع','التغيير','الاسم','اتلغت'],yes:'أيوه',no:'لأ',kinds:{add:'زيادة',remove:'نقص',set:'عدد مظبوط',undo:'تراجع'}},
+ csv:['الوقت','رقم السبت','السبت','اتمسح','النوع','التغيير','الاسم','اتلغت','السبت التاني'],yes:'أيوه',no:'لأ',kinds:{add:'زيادة',remove:'نقص',set:'عدد مظبوط',undo:'تراجع',move:'نقل'}},
 en:{title:'Keyboard counter',who:'Counting',log:'Latest entries',none:'Nothing yet.',locale:'en-GB',
- op:{add:'Add',remove:'Remove',pick:'Choose basket',undo:'Undo',set:'Set count',next:'Next basket',prev:'Previous basket',person:'Change person',create:'New basket',rename:'Rename basket',del:'Delete basket',export:'Save Excel file',setup:'Settings'},
+ op:{add:'Add',remove:'Remove',move:'Move to a basket',pick:'Choose basket',undo:'Undo',set:'Set count',next:'Next basket',prev:'Previous basket',person:'Change person',create:'New basket',rename:'Rename basket',del:'Delete basket',export:'Save Excel file',setup:'Settings'},
  arrows:'Move between baskets',enter:'Add typed number',
  amount:'Amount',idle:(a,r)=>`${a} adds 1, ${r} removes 1. Or type a number first.`,typed:(n,a,r,s)=>`${a} adds ${n}, ${r} removes ${n}, ${s} sets the count to ${n}`,
  pickT:'Basket number',pickH:'Type the basket number, then Enter',pickOk:n=>`Enter opens: ${n}`,pickNo:'No basket has this number',
  bigT:'Big number. Are you sure?',yesno:'Enter = yes, Esc = no',delT:n=>`Delete this basket? It holds ${n}`,
  newT:'New basket name',renT:'New name for this basket',nameH:'Type the name, then Enter. Esc cancels.',
+ mvT:b=>`Move from ${b} to where?`,mvH:'Type the basket number or use the arrows, then Enter',mvOk:(n,b)=>n?`Enter moves ${n} to ${b}`:`Enter chooses ${b}`,mvQ:(a,b)=>`How many from ${a} to ${b}?`,mvQH:n=>`Type the number, then Enter. Or just Enter to move all (${n})`,mvSame:'That is the same basket. Choose another.',mvEmpty:b=>`${b} is empty, nothing to move`,mvOne:'You need at least two baskets',moved:(n,a,b)=>`Moved ${n} from ${a} to ${b}`,mvBack:(n,a,b)=>`Move undone: ${n} back from ${a} to ${b}`,mvLow:(n,b)=>`Not moved: ${b} has only ${n}`,
  ready:'Ready',cancelled:'Cancelled',added:(n,b)=>`Added ${n} to ${b}`,removed:(n,b)=>`Removed ${n} from ${b}`,setTo:(n,b)=>`${b} is now ${n}`,same:(n,b)=>`${b} already has ${n}`,
  low:(n,b)=>`Not removed: ${b} has only ${n}`,needNum:'Type the number first',needB:'Create a basket first',undoneM:(d,b)=>`Undone: ${d} in ${b}`,noUndo:'You have nothing to undo',cantUndo:"Can't undo: the count changed since, or the basket was deleted",
  opened:b=>`${b}`,created:(b,n)=>`${b} created as number ${n}`,renamed:b=>`Renamed to ${b}`,deleted:b=>`${b} deleted`,taken:'Another basket has that name',noName:'Type a name first',gone:'That basket was deleted on another device',
@@ -151,7 +154,7 @@ en:{title:'Keyboard counter',who:'Counting',log:'Latest entries',none:'Nothing y
  setT:'Settings',setP:'↑ ↓ to choose, Enter to change, Backspace restores the defaults, Esc to leave.',lang:'Language',langV:'English',sound:'Sound',on:'On',offW:'Off',limit:'Ask before a number above',
  press:o=>`Press the new key for "${o}". Esc cancels.`,resv:k=>`${k} is reserved. Choose another key.`,now:(o,k)=>`"${o}" is now ${k}`,swap:(o,k)=>`, and "${o}" moved to ${k}`,def:'Defaults restored.',typeLim:'Type the number, then Enter.',badLim:'Type a number above zero.',
  away:'Not hearing the keyboard. Press Alt + Tab to come back.',dupT:'The counter is open in another tab',dupP:'Close the other tab and this one starts by itself.',
- csv:['Time','Basket number','Basket','Deleted','Type','Change','Person','Undone'],yes:'yes',no:'no',kinds:{add:'add',remove:'remove',set:'count set',undo:'undo'}}};
+ csv:['Time','Basket number','Basket','Deleted','Type','Change','Person','Undone','Other basket'],yes:'yes',no:'no',kinds:{add:'add',remove:'remove',set:'count set',undo:'undo',move:'move'}}};
 
 /* ---------- saved on this computer ---------- */
 const CFG=window.KB, $=id=>document.getElementById(id);
@@ -159,8 +162,9 @@ let storeBad=false;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
 const js=(k,d)=>{try{return JSON.parse(ls.get(k))??d}catch(e){return d}};
 const uid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')};
-const OPS=['add','remove','pick','undo','set','next','prev','person','create','rename','del','export','setup'];
-const prefs={lang:'ar',sound:true,limit:CFG.confirmAbove,...js('sbk-prefs',{})}; prefs.keys={...CFG.keys,...prefs.keys};
+const OPS=['add','remove','move','pick','undo','set','next','prev','person','create','rename','del','export','setup'];
+const prefs={lang:'ar',sound:true,limit:CFG.confirmAbove,...js('sbk-prefs',{})}; {const old=prefs.keys;prefs.keys={...CFG.keys,...old};
+ if(old&&!old.move&&Object.values(old).includes(prefs.keys.move))prefs.keys.move='KeyT'}   /* M was already given to something else here */
 const savePrefs=()=>ls.set('sbk-prefs',JSON.stringify(prefs));
 let station=ls.get('sbk-station'); if(!station){station=uid();ls.set('sbk-station',station)}
 let who=ls.get('sbk-who'); if(!CFG.people.some(p=>p[0]===who))who=null;
@@ -176,10 +180,11 @@ const pname=w=>{const p=CFG.people.find(p=>p[0]===w);return p?(prefs.lang==='ar'
 const live=()=>S?S.baskets:[];
 const cur=()=>live().find(b=>b.id===sel)||live()[0]||null;
 function count(id){let c=(live().find(b=>b.id===id)||{n:0}).n;
-  for(const o of Q)if(o.b===id)c=o.k==='set'?o.q:c+o.d; return c}
+  for(const o of Q){if(o.b===id)c=o.k==='set'?o.q:c+o.d;else if(o.to===id)c-=o.d} return c}   /* a move takes from b and gives the same to "to" */
 const sign=d=>`\u2066${d>0?'+':'−'}${Math.abs(d)}\u2069`;
 
 /* ---------- screen state ---------- */
+let mv=null;   /* the move being typed: {from,to,q} */
 let mode='ready',buf='',ask=null,naming=null,row=0,msg={t:'',k:''},offline=false,synced=0,setNote='',busy=false,blocked=false;
 const KB_ROWS=['lang','sound','limit',...OPS];
 
@@ -205,12 +210,25 @@ function change(k,q){
   };
   if(Math.abs(d)>prefs.limit){ask={t:L.bigT,big:sign(d),go};mode='confirm';msg={t:'',k:''};beep.ask()}else go();
 }
+/* move: M, basket, Enter, (how many, Enter). Typing the number before M skips the last question. */
+const bk=id=>live().find(b=>b.id===id);
+function aim(step){const l=live().filter(b=>b.id!==mv.from),all=live();let i=l.findIndex(b=>b.id===mv.to);
+  if(i<0){const f=all.findIndex(b=>b.id===mv.from);i=step>0?f-1:f}
+  i+=step;if(i<0||i>=l.length)return beep.no();mv.to=l[i].id;buf='';beep.tick()}
+function sendMove(q){
+  const L=T(),a=bk(mv.from),b=bk(mv.to);buf='';
+  if(!a||!b){mode='ready';mv=null;return bad(L.gone)}
+  const have=count(a.id);if(q>have)return bad(L.mvLow(have,a.name));
+  const go=()=>{mv=null;Q.push({key:uid(),b:a.id,bn:a.name,to:b.id,ton:b.name,k:'move',q,d:-q,who,at:Date.now()});saveQ();
+    say(L.moved(q,a.name,b.name),'good','add');kick()};
+  if(q>prefs.limit){ask={t:L.mvQ(a.name,b.name),big:String(q),go};mode='confirm';msg={t:'',k:''};beep.ask()}else{mode='ready';go()}
+}
 /* everything this computer entered and has not undone, newest first */
 function lastMine(){
   const undone=new Set(Q.filter(o=>o.k==='undo').map(o=>o.of)),ok=new Set(live().map(b=>b.id));
-  const p=[...Q].reverse().find(o=>o.k!=='undo'&&!undone.has(o.key)&&ok.has(o.b)); if(p)return p;
-  const e=(S?S.log:[]).find(e=>e.st===station&&e.k!=='undo'&&!e.undone&&!undone.has(e.key)&&ok.has(e.b));
-  return e&&{key:e.key,b:e.b,bn:e.bn,d:e.d};
+  const p=[...Q].reverse().find(o=>o.k!=='undo'&&!undone.has(o.key)&&ok.has(o.b)&&(!o.to||ok.has(o.to))); if(p)return p;
+  const e=(S?S.log:[]).find(e=>e.st===station&&e.k!=='undo'&&!e.undone&&!e.key.endsWith(':in')&&!undone.has(e.key)&&ok.has(e.b)&&(!e.to||ok.has(e.to)));
+  return e&&{key:e.key,b:e.b,bn:e.bn,d:e.d,to:e.to,ton:e.ton};
 }
 function select(id){sel=id;ls.set('sbk-sel',id)}
 function move(step){const l=live();if(!l.length)return;const i=l.indexOf(cur())+step;if(i<0||i>=l.length)return beep.no();select(l[i].id);buf='';say(T().opened(l[i].name))}
@@ -221,11 +239,14 @@ function closeName(){mode='ready';naming=null;$('nameIn').blur()}
 const DO={
   add(){change('add',buf===''?1:+buf)}, remove(){change('remove',buf===''?1:+buf)},
   set(){buf===''?bad(T().needNum):change('set',+buf)},
+  move(){const L=T(),b=cur();if(!b)return bad(L.needB);if(live().length<2)return bad(L.mvOne);
+    const have=count(b.id),q=+buf;buf='';if(!have)return bad(L.mvEmpty(b.name));if(q>have)return bad(L.mvLow(have,b.name));
+    mv={from:b.id,to:null,q};mode='moveTo';msg={t:'',k:''};beep.tick()},
   pick(){if(!live().length)return bad(T().needB);buf='';msg={t:'',k:''};mode='pick'},
   undo(){buf='';const L=T(),e=lastMine();if(!e)return bad(L.noUndo);
-    if(count(e.b)-e.d<0)return bad(L.cantUndo);
-    Q.push({key:uid(),b:e.b,bn:e.bn,k:'undo',of:e.key,d:-e.d,who,at:Date.now()});saveQ();select(e.b);
-    say(L.undoneM(sign(e.d),cur().name),'good','tick');kick()},
+    if(count(e.b)-e.d<0||(e.to&&count(e.to)+e.d<0))return bad(L.cantUndo);
+    Q.push({key:uid(),b:e.b,bn:e.bn,k:'undo',of:e.key,to:e.to,ton:e.ton,d:-e.d,who,at:Date.now()});saveQ();select(e.b);
+    say(e.to?L.mvBack(Math.abs(e.d),bk(e.to).name,cur().name):L.undoneM(sign(e.d),cur().name),'good','tick');kick()},
   next(){move(1)}, prev(){move(-1)},
   person(){mode='person';buf=''},
   create(){openName(null)}, rename(){cur()?openName(cur()):bad(T().needB)},
@@ -253,7 +274,7 @@ async function exportCsv(){
   const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'medium'});
   const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
   const y=v=>v?L.yes:L.no;
-  const out=[L.csv,...r.map(e=>[f.format(new Date(e[0])),e[1],e[2],y(e[3]),L.kinds[e[4]],e[5],pname(e[6]),y(e[7])])];
+  const out=[L.csv,...r.map(e=>[f.format(new Date(e[0])),e[1],e[2],y(e[3]),L.kinds[e[4]],e[5],pname(e[6]),y(e[7]),e[8]||''])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
   a.download='second-bloom-keyboard-'+f.format(new Date()).slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   say(L.exported(r.length),'good','tick');
@@ -275,16 +296,18 @@ async function flush(){
     const o=Q[0];
     try{
       if(o.k==='undo')await rpc('kb_undo',{p_target:o.of,p_who:o.who,p_station:station,p_key:o.key});
+      else if(o.k==='move')await rpc('kb_move',{p_from:o.b,p_to:o.to,p_qty:o.q,p_who:o.who,p_station:station,p_key:o.key});
       else await rpc('kb_entry',{p_basket:o.b,p_kind:o.k,p_qty:o.q,p_who:o.who,p_station:station,p_key:o.key});
     }catch(e){
-      if(!/^(NOT_ENOUGH|NO_BASKET|CANT_UNDO|ALREADY_UNDONE|BAD_QTY|BAD_WHO|BAD_KIND)/.test(e.message))throw e;   /* anything unexpected: keep the entry and try again */
+      if(!/^(NOT_ENOUGH|NO_BASKET|CANT_UNDO|ALREADY_UNDONE|BAD_QTY|BAD_WHO|BAD_KIND|SAME_BASKET)/.test(e.message))throw e;   /* anything unexpected: keep the entry and try again */
       Q=Q.filter(x=>x!==o&&x.of!==o.key);saveQ();          /* the database refused it: say so, never hide it */
       bad(T().rejected(`${o.bn} ${o.k==='set'?'= '+o.q:sign(o.d)}. ${errText(e.message,o)}`));await pull();continue;
     }
     /* keep the count steady until the next refresh */
     if(S){const b=S.baskets.find(b=>b.id===o.b);if(b)b.n=o.k==='set'?o.q:b.n+o.d;
+      const c=o.to&&S.baskets.find(b=>b.id===o.to);if(c)c.n-=o.d;
       const t=o.of&&S.log.find(e=>e.key===o.of);if(t)t.undone=true;
-      S.log.unshift({b:o.b,bn:o.bn,k:o.k,d:o.d,who:o.who,st:station,at:o.at,key:o.key})}
+      S.log.unshift({b:o.b,bn:o.bn,to:o.to,ton:o.ton,k:o.k,d:o.d,who:o.who,st:station,at:o.at,key:o.key})}
     Q=Q.filter(x=>x!==o);saveQ();offline=false;synced=Date.now();render();
   }
 }
@@ -293,10 +316,10 @@ async function pull(){
   const seen=new Set(s.log.map(e=>e.key));           /* saved, but the answer got lost on the way */
   if(Q.some(o=>seen.has(o.key))){Q=Q.filter(o=>!seen.has(o.key));saveQ()}
   const lost=sel&&S&&S.baskets.some(b=>b.id===sel)&&!s.baskets.some(b=>b.id===sel)&&!busy;
-  S=s;fail.last='';if(lost){select(null);buf='';if(mode==='confirm'){mode='ready';ask=null}bad(T().gone)}   /* never count into another basket silently */
+  S=s;fail.last='';if(lost){select(null);buf='';if(/^(confirm|move)/.test(mode)){mode='ready';ask=null;mv=null}bad(T().gone)}   /* never count into another basket silently */
   ls.set('sbk-state',JSON.stringify(s));offline=false;synced=Date.now();
 }
-function errText(m,o){const L=T(),[k,n]=m.split(':');return {NOT_ENOUGH:L.low(n,o&&o.bn),NO_BASKET:L.gone,CANT_UNDO:L.cantUndo,ALREADY_UNDONE:L.undoneW,NAME_TAKEN:L.taken,BAD_NAME:L.noName,NETWORK:L.needNet}[k]||L.unknown(k)}
+function errText(m,o){const L=T(),[k,n]=m.split(':');return {NOT_ENOUGH:(o&&o.k==='move'?L.mvLow:L.low)(n,o&&o.bn),SAME_BASKET:L.mvSame,NO_BASKET:L.gone,CANT_UNDO:L.cantUndo,ALREADY_UNDONE:L.undoneW,NAME_TAKEN:L.taken,BAD_NAME:L.noName,NETWORK:L.needNet}[k]||L.unknown(k)}
 function fail(e,loud){
   if(e.message==='BAD_CODE'){code=null;ls.set('sb-code',null);openLogin(T().badCode);return}
   offline=true;
@@ -337,9 +360,26 @@ function press(k){
     else if(k==='Backspace')buf=buf.slice(0,-1);
     else if(k==='Escape'||k===prefs.keys.pick){buf='';mode='ready'}
     else if(k==='Enter'){if(buf===''){mode='ready'}else{const b=live().find(b=>b.no===+buf);buf='';if(b){select(b.id);mode='ready';say(L.opened(b.name))}else bad(L.pickNo)}}
+  }else if(mode==='moveTo'){
+    const typed=()=>{const b=live().find(b=>b.no===+buf);mv.to=buf!==''&&b?b.id:null};
+    if(/^\d$/.test(k)){buf=(buf+k).slice(0,3);typed()}
+    else if(k==='Backspace'){buf=buf.slice(0,-1);typed()}
+    else if(/^Arrow/.test(k)){const side=prefs.lang==='ar'?1:-1;aim({ArrowLeft:side,ArrowRight:-side,ArrowUp:-1,ArrowDown:1}[k])}
+    else if(k==='Escape'||k===prefs.keys.move){buf='';mv=null;mode='ready';say(L.cancelled)}
+    else if(k==='Enter'){
+      if(!mv.to||!bk(mv.to)){buf='';mv.to=null;bad(L.pickNo)}
+      else if(mv.to===mv.from){buf='';mv.to=null;bad(L.mvSame)}
+      else{buf='';msg={t:'',k:''};if(mv.q)sendMove(mv.q);else{mode='moveQty';beep.tick()}}
+    }else beep.no();
+  }else if(mode==='moveQty'){
+    if(/^\d$/.test(k)){if(buf.length<5)buf=(buf+k).replace(/^0+(?=\d)/,'')}
+    else if(k==='Backspace')buf=buf.slice(0,-1);
+    else if(k==='Escape'){buf='';mv=null;mode='ready';say(L.cancelled)}
+    else if(k==='Enter'){if(buf!==''&&+buf===0){buf='';bad(L.needNum)}else sendMove(buf===''?count(mv.from):+buf)}
+    else beep.no();
   }else if(mode==='confirm'){
     if(k==='Enter'){const a=ask;ask=null;mode='ready';a.go()}
-    else if(k==='Escape'){ask=null;mode='ready';say(L.cancelled)}else beep.no();
+    else if(k==='Escape'){ask=null;mv=null;mode='ready';say(L.cancelled)}else beep.no();
   }else if(mode==='person'){
     if(/^\d$/.test(k)&&CFG.people[k-1]){who=CFG.people[k-1][0];ls.set('sbk-who',who);mode='ready';say(L.ready)}
     else if(k==='Escape'&&who)mode='ready';else beep.no();
@@ -405,6 +445,8 @@ function render(){
 
   let t=L.amount,big=buf,dim=false,h;
   if(mode==='pick'){t=L.pickT;const f=live().find(x=>x.no===+buf);h=buf===''?L.pickH:f?L.pickOk(f.name):L.pickNo}
+  else if(mode==='moveTo'){const a=bk(mv.from),f=bk(mv.to);t=L.mvT(a?a.name:'');big=f?String(f.no):buf;h=!f?(buf===''?L.mvH:L.pickNo):f===a?L.mvSame:L.mvOk(mv.q,f.name)}
+  else if(mode==='moveQty'){const a=bk(mv.from),f=bk(mv.to),n=count(mv.from);t=L.mvQ(a?a.name:'',f?f.name:'');h=L.mvQH(n);if(buf===''){big=String(n);dim=true}}
   else if(mode==='confirm'){t=ask.t;big=ask.big;h=L.yesno}
   else if(mode==='name'){t=naming?L.renT:L.newT;big='';h=L.nameH}
   else if(buf===''){big='1';dim=true;h=L.idle(iso(K('add')),iso(K('remove')))}
@@ -413,18 +455,18 @@ function render(){
   $('msg').textContent=msg.t;$('msg').className=msg.k;
 
   const g=$('grid');g.replaceChildren();
-  for(const x of live()){const c=el('div','bk'+(x===b?' on':'')),q=el('b'),s=el('span','',x.name);s.dir='auto';q.append(el('span','no',x.no),s);c.append(q,el('span','n',count(x.id)));g.append(c);if(x===b)c.scrollIntoView({block:'nearest'})}
+  for(const x of live()){const c=el('div','bk'+(x===b?' on':'')+(mv&&mv.to===x.id&&x!==b?' to':'')),q=el('b'),s=el('span','',x.name);s.dir='auto';q.append(el('span','no',x.no),s);c.append(q,el('span','n',count(x.id)));g.append(c);if(mv&&mv.to?mv.to===x.id:x===b)c.scrollIntoView({block:'nearest'})}
 
   const undone=new Set(Q.filter(o=>o.k==='undo').map(o=>o.of));
-  const all=[...Q].reverse().map(o=>({...o,pend:true})).concat(S?S.log:[]).slice(0,9),u=$('log');u.replaceChildren();
+  const all=[...Q].reverse().map(o=>({...o,pend:true})).concat(S?S.log.filter(e=>!e.key.endsWith(':in')):[]).slice(0,9),u=$('log');u.replaceChildren();
   if(!all.length)u.append(el('li','',L.none));
-  for(const e of all){const li=el('li',e.undone||undone.has(e.key)?'undone':''),bn=el('span','bn',iso((live().find(x=>x.id===e.b)||{name:e.bn}).name));
-    li.append(el('span','d '+(e.d>0?'plus':'minus'),sign(e.d)),bn,el('span','t',tm(e.at)),
-      el('span','u',[pname(e.who),e.k==='undo'?L.undoW:e.k==='set'?L.setW:'',e.undone||undone.has(e.key)?L.undoneW:'',e.pend?L.pend:''].filter(Boolean).join(' · ')));u.append(li)}
+  for(const e of all){const li=el('li',e.undone||undone.has(e.key)?'undone':''),bn=el('span','bn',nm(e.b,e.bn)+(e.to?` ${e.k==='undo'?back():arrow()} ${nm(e.to,e.ton)}`:''));if(e.to)bn.style.whiteSpace='normal';
+    li.append(el('span','d '+(e.to?'':e.d>0?'plus':'minus'),e.to?Math.abs(e.d):sign(e.d)),bn,el('span','t',tm(e.at)),
+      el('span','u',[pname(e.who),e.k==='undo'?L.undoW:e.k==='move'?L.kinds.move:e.k==='set'?L.setW:'',e.undone||undone.has(e.key)?L.undoneW:'',e.pend?L.pend:''].filter(Boolean).join(' · ')));u.append(li)}
 
   const hp=$('help');hp.replaceChildren();
   const add=(keys,txt,more)=>{const d=el('div',more?'more':'');for(const k of keys)d.append(el('kbd','',k));d.append(el('span','',txt));hp.append(d)};
-  for(const o of ['add','remove','pick','undo','set'])add([K(o)],L.op[o]);
+  for(const o of ['add','remove','move','pick','undo','set'])add([K(o)],L.op[o]);
   add(['←','→'],L.arrows);hp.append(el('i'));
   for(const o of ['create','rename','del','person','export','setup'])add([K(o)],L.op[o],1);
 
@@ -437,6 +479,8 @@ function render(){
   $('login').classList.toggle('show',mode==='login');$('lgT').textContent=L.lgT;$('lgP').textContent=L.lgP;$('code').setAttribute('aria-label',L.lgT);
   $('dup').classList.toggle('show',blocked);$('dupT').textContent=L.dupT;$('dupP').textContent=L.dupP;
 }
+const arrow=()=>prefs.lang==='ar'?'←':'→',back=()=>prefs.lang==='ar'?'→':'←';
+const nm=(id,old)=>iso((live().find(x=>x.id===id)||{name:old}).name);
 const iso=k=>`\u2068${k}\u2069`;
 addEventListener('blur',()=>$('away').classList.add('show'));
 addEventListener('focus',()=>{$('away').classList.remove('show');if(mode==='login')$('code').focus();if(mode==='name')$('nameIn').focus()});
