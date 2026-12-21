@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عدّاد الكيبورد · سكند بلوم</title>
+<meta name="theme-color" content="#c8371e">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   EASY SETTINGS. Change these, save the file, done.
+   (Keys, sound, language and the big-number limit can also be changed
+   inside the program: press K.)
+   ===================================================================== */
+window.KB = {
+  // People who count. The first name is saved, the second is shown in Arabic.
+  people: [['Asmahan','أسمهان'],['Youssef','يوسف'],['Adham','أدهم'],['Mohamed','محمد'],['Mona','منى']],
+  // A change bigger than this asks for Enter first (catches 250 typed instead of 25).
+  confirmAbove: 100,
+  // The key for each operation.
+  keys: {add:'+', remove:'-', pick:'*', undo:'/', set:'.', next:'PageDown', prev:'PageUp',
+         person:'KeyP', create:'KeyN', rename:'KeyR', del:'Delete', export:'KeyE', setup:'KeyK'},
+  // Second Bloom database. The key is the public one; the office code protects the data.
+  url: 'https://dlnwdylgctgvymfemgij.supabase.co',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsbndkeWxnY3RndnltZmVtZ2lqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDc4MjEsImV4cCI6MjExMjkyMzgyMX0.jLDHVHb51nzks0rF1LaWxxp73_zuxjWkvoQo5lXtqUY'
+};
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#111,#eeeae4);--mute:light-dark(#5d5852,#a59f97);--line:light-dark(#cbc6be,#3a3631);--brick:light-dark(#c8371e,#c8371e);--soft:light-dark(#f3f1ee,#2a2622);--good:light-dark(#1d6b35,#6fcf8e);--badtx:light-dark(#b52f18,#f08a75)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[dir=rtl] body{font-family:"Noto Sans Arabic","Schibsted Grotesk",system-ui,sans-serif}
+h1{font-size:22px;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0 0 8px}
+bdi{unicode-bidi:isolate}
+#main{height:100vh;max-width:1500px;margin:0 auto;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 310px;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}
+.head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px}
+#sync{font-size:14px;color:var(--mute)} #sync.bad{color:var(--badtx);font-weight:700}
+#who{font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center}
+
+#now{background:var(--brick);color:#fff;border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,46%);gap:8px 20px;align-items:center}
+#bname{font-size:26px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#count{font-size:clamp(76px,11vw,140px);font-weight:700;line-height:1.05}
+#entry{background:var(--panel);color:var(--ink);border-radius:10px;padding:12px 16px;min-height:170px;display:flex;flex-direction:column}
+#etitle{font-weight:700}
+#ebig{font-size:52px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#ebig.dim{opacity:.35}
+#ehint{color:var(--mute);margin-top:auto}
+input{font:inherit;font-size:24px;font-weight:700;min-height:52px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;width:100%;margin:8px 0}
+input:focus{outline:3px solid var(--brick);outline-offset:2px}
+#msg{grid-column:1/-1;border-radius:8px;padding:8px 14px;font-size:20px;font-weight:700;min-height:46px;background:rgb(0 0 0/.18)}
+#msg.good{background:#e3f2e7;color:#14532a} #msg.err{background:#111;color:#fff}
+
+#side{grid-column:2;grid-row:2/4;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+ul.log{list-style:none;padding:0;margin:0}
+ul.log li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:0 8px;align-items:baseline}
+.log .d{font-weight:700;font-size:20px} .plus{color:var(--good)} .minus{color:var(--badtx)}
+.log .bn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log .u{grid-column:2/-1;font-size:13px;color:var(--mute)}
+.log .undone .d,.log .undone .bn{text-decoration:line-through;color:var(--mute)}
+.log .t{font-size:14px;color:var(--mute)}
+
+#scroll{overflow-y:auto;min-height:0;padding:2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bk{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px}
+.bk b{font-size:16px;line-height:1.3;display:flex;gap:8px;align-items:baseline}
+.bk b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .no{color:var(--mute);flex:none}
+.bk .n{font-size:32px;font-weight:700;line-height:1.1}
+.bk.on{border-color:var(--brick);box-shadow:inset 0 0 0 2px var(--brick)}
+
+#help{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;border-top:1px solid var(--line);padding-top:10px}
+#help div{display:flex;gap:7px;align-items:center;white-space:nowrap}
+#help .more{color:var(--mute);font-size:15px} #help i{flex-basis:100%;height:0}
+kbd{font:700 18px/1 "Schibsted Grotesk",system-ui,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-bottom:3px solid var(--mute);border-radius:7px;min-width:36px;padding:7px 9px;text-align:center;display:inline-block;direction:ltr}
+.more kbd{font-size:14px;min-width:28px;padding:5px 7px}
+
+.over{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;z-index:5;padding:24px 16px}
+.over.show{display:block}
+.box{max-width:640px;margin:0 auto}
+#login .box{max-width:420px;margin-top:15vh}
+.small{color:var(--mute);margin:6px 0 10px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 14px;min-height:46px;border-radius:8px;border:2px solid transparent}
+.opt.on{background:var(--panel);border-color:var(--brick)}
+.opt.sep{margin-top:10px}
+.note{min-height:30px;font-weight:700} .note.err{color:var(--badtx)}
+#away{position:fixed;inset:0 0 auto 0;z-index:9;background:#111;color:#fff;text-align:center;font-size:22px;font-weight:700;padding:12px;display:none}
+#away.show{display:block}
+@media(max-width:900px){#main{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}#side{grid-column:1;grid-row:auto}}
+@media(max-width:640px){#now{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="head"><div><h1 id="title"></h1><div id="sync"></div></div><div id="who"></div></div>
+  <section id="now">
+    <div><div id="bname"></div><div id="count"></div></div>
+    <div id="entry"><div id="etitle"></div><div id="ebig"></div><input id="nameIn" dir="auto" maxlength="40" autocomplete="off" hidden><div id="ehint"></div></div>
+    <div id="msg" role="status"></div>
+  </section>
+  <aside id="side"><h2 id="logT"></h2><ul class="log" id="log"></ul></aside>
+  <section id="scroll"><div id="grid"></div></section>
+  <section id="help"></section>
+</div>
+<div class="over" id="setup"><div class="box"><h1 id="setT"></h1><p class="small" id="setP"></p><div class="note" id="setN" role="status"></div><div id="rows"></div></div></div>
+<div class="over" id="people"><div class="box"><h1 id="ppT"></h1><p class="small" id="ppP"></p><div id="ppl"></div></div></div>
+<div class="over" id="login"><div class="box"><h1 id="lgT"></h1><p class="small" id="lgP"></p><input id="code" type="password" autocomplete="current-password"><div class="note err" id="lgN" role="alert"></div></div></div>
+<div class="over" id="dup"><div class="box" style="margin-top:20vh"><h1 id="dupT"></h1><p class="small" id="dupP"></p></div></div>
+<div id="away"></div>
+
+<script>
+"use strict";
+{
+/* ---------- words ---------- */
+const WORDS={
+ar:{title:'عدّاد الكيبورد',who:'اللي بيعد',log:'آخر الحركات',none:'مفيش حاجة لسه.',locale:'ar-EG-u-nu-latn',
+ op:{add:'زوّد',remove:'نقّص',pick:'اختار سبت',undo:'تراجع',set:'خلّي العدد',next:'السبت اللي بعده',prev:'السبت اللي قبله',person:'غيّر الاسم',create:'سبت جديد',rename:'غيّر اسم السبت',del:'امسح السبت',export:'احفظ ملف إكسل',setup:'الإعدادات'},
+ arrows:'اتنقل بين السبتات',enter:'زوّد الرقم المكتوب',
+ amount:'العدد',idle:(a,r)=>`${a} بتزوّد واحد، و ${r} بتنقّص واحد. أو اكتب الرقم الأول.`,typed:(n,a,r,s)=>`${a} تزوّد ${n}، أو ${r} تنقّص ${n}، أو ${s} تخلّي العدد ${n}`,
+ pickT:'رقم السبت',pickH:'اكتب رقم السبت وبعدين Enter',pickOk:n=>`Enter يفتح: ${n}`,pickNo:'مفيش سبت بالرقم ده',
+ bigT:'رقم كبير. متأكد؟',yesno:'Enter = أيوه، Esc = لأ',delT:n=>`تمسح السبت ده؟ فيه ${n}`,
+ newT:'اسم السبت الجديد',renT:'الاسم الجديد للسبت',nameH:'اكتب الاسم وبعدين Enter. و Esc للإلغاء.',
+ ready:'جاهز',cancelled:'اتلغى',added:(n,b)=>`زوّدت ${n} في ${b}`,removed:(n,b)=>`نقّصت ${n} من ${b}`,setTo:(n,b)=>`${b} بقى ${n}`,same:(n,b)=>`${b} فيه ${n} أصلاً`,
+ low:(n,b)=>`منقّصتش: ${b} فيه ${n} بس`,needNum:'اكتب الرقم الأول',needB:'اعمل سبت جديد الأول',undoneM:(d,b)=>`اتلغت حركة ${d} في ${b}`,noUndo:'مفيش حركة ليك تتلغي',cantUndo:'مينفعش تتراجع: العدد اتغير بعدها أو السبت اتمسح',
+ opened:b=>`${b}`,created:(b,n)=>`${b} اتعمل برقم ${n}`,renamed:b=>`الاسم بقى ${b}`,deleted:b=>`${b} اتمسح`,taken:'في سبت تاني بنفس الاسم',noName:'اكتب الاسم الأول',gone:'السبت ده اتمسح من جهاز تاني',
+ needNet:'محتاج نت للخطوة دي. جرب تاني كمان شوية.',exported:n=>`اتحفظ ملف فيه ${n} حركة`,noExport:'مفيش حركات تتحفظ لسه',saving:'بيحفظ…',unknown:c=>`حصلت مشكلة (${c})`,rejected:t=>`متحفظتش: ${t}`,
+ live:t=>`متصل · كله محفوظ · ${t}`,wait:n=>`بيحفظ ${n}…`,off:n=>n?`مفيش نت · ${n} حركة هتتحفظ لوحدها أول ما النت يرجع`:'مفيش نت. بيحاول تاني…',load:'بيحمّل…',nosave:'تحذير: المتصفح مش قادر يحفظ على الجهاز ده',
+ undoneW:'اتلغت',undoW:'تراجع',setW:'عدد مظبوط',pend:'لسه بتتحفظ',
+ ppT:'مين اللي بيعد؟',ppP:'دوس رقم اسمك.',lgT:'كود المكتب',lgP:'اكتب كود المكتب وبعدين Enter. هتكتبه مرة واحدة بس على الجهاز ده.',badCode:'كود المكتب غلط.',netErr:'مفيش نت. جرب تاني.',
+ setT:'الإعدادات',setP:'↑ ↓ للاختيار، Enter للتغيير، Backspace يرجّع الأساسي، Esc للخروج.',lang:'اللغة',langV:'العربية',sound:'الصوت',on:'شغال',offW:'مقفول',limit:'اسأل قبل رقم أكبر من',
+ press:o=>`دوس الزرار الجديد لـ "${o}". و Esc للإلغاء.`,resv:k=>`${k} محجوز. اختار زرار تاني.`,now:(o,k)=>`"${o}" بقى ${k}`,swap:(o,k)=>`، و"${o}" راح على ${k}`,def:'رجعنا للأساسي.',typeLim:'اكتب الرقم وبعدين Enter.',badLim:'اكتب رقم أكبر من صفر.',
+ away:'البرنامج مش سامع الكيبورد. دوس Alt + Tab عشان ترجع له.',dupT:'البرنامج مفتوح في صفحة تانية',dupP:'اقفل الصفحة التانية، ودي هتشتغل لوحدها.',
+ csv:['الوقت','رقم السبت','السبت','اتمسح','النوع','التغيير','الاسم','اتلغت'],yes:'أيوه',no:'لأ',kinds:{add:'زيادة',remove:'نقص',set:'عدد مظبوط',undo:'تراجع'}},
+en:{title:'Keyboard counter',who:'Counting',log:'Latest entries',none:'Nothing yet.',locale:'en-GB',
+ op:{add:'Add',remove:'Remove',pick:'Choose basket',undo:'Undo',set:'Set count',next:'Next basket',prev:'Previous basket',person:'Change person',create:'New basket',rename:'Rename basket',del:'Delete basket',export:'Save Excel file',setup:'Settings'},
+ arrows:'Move between baskets',enter:'Add typed number',
+ amount:'Amount',idle:(a,r)=>`${a} adds 1, ${r} removes 1. Or type a number first.`,typed:(n,a,r,s)=>`${a} adds ${n}, ${r} removes ${n}, ${s} sets the count to ${n}`,
+ pickT:'Basket number',pickH:'Type the basket number, then Enter',pickOk:n=>`Enter opens: ${n}`,pickNo:'No basket has this number',
+ bigT:'Big number. Are you sure?',yesno:'Enter = yes, Esc = no',delT:n=>`Delete this basket? It holds ${n}`,
+ newT:'New basket name',renT:'New name for this basket',nameH:'Type the name, then Enter. Esc cancels.',
+ ready:'Ready',cancelled:'Cancelled',added:(n,b)=>`Added ${n} to ${b}`,removed:(n,b)=>`Removed ${n} from ${b}`,setTo:(n,b)=>`${b} is now ${n}`,same:(n,b)=>`${b} already has ${n}`,
+ low:(n,b)=>`Not removed: ${b} has only ${n}`,needNum:'Type the number first',needB:'Create a basket first',undoneM:(d,b)=>`Undone: ${d} in ${b}`,noUndo:'You have nothing to undo',cantUndo:"Can't undo: the count changed since, or the basket was deleted",
+ opened:b=>`${b}`,created:(b,n)=>`${b} created as number ${n}`,renamed:b=>`Renamed to ${b}`,deleted:b=>`${b} deleted`,taken:'Another basket has that name',noName:'Type a name first',gone:'That basket was deleted on another device',
+ needNet:'This step needs internet. Try again shortly.',exported:n=>`Saved a file with ${n} entries`,noExport:'No entries to save yet',saving:'Saving…',unknown:c=>`Something went wrong (${c})`,rejected:t=>`Not saved: ${t}`,
+ live:t=>`Live · all saved · ${t}`,wait:n=>`Saving ${n}…`,off:n=>n?`No internet · ${n} entries will save by themselves when it returns`:'No internet. Retrying…',load:'Loading…',nosave:'Warning: this browser cannot save on this computer',
+ undoneW:'undone',undoW:'undo',setW:'count set',pend:'saving',
+ ppT:'Who is counting?',ppP:'Press the number of your name.',lgT:'Office code',lgP:'Type the office code, then Enter. Only once on this computer.',badCode:'Wrong office code.',netErr:'No internet. Try again.',
+ setT:'Settings',setP:'↑ ↓ to choose, Enter to change, Backspace restores the defaults, Esc to leave.',lang:'Language',langV:'English',sound:'Sound',on:'On',offW:'Off',limit:'Ask before a number above',
+ press:o=>`Press the new key for "${o}". Esc cancels.`,resv:k=>`${k} is reserved. Choose another key.`,now:(o,k)=>`"${o}" is now ${k}`,swap:(o,k)=>`, and "${o}" moved to ${k}`,def:'Defaults restored.',typeLim:'Type the number, then Enter.',badLim:'Type a number above zero.',
+ away:'Not hearing the keyboard. Press Alt + Tab to come back.',dupT:'The counter is open in another tab',dupP:'Close the other tab and this one starts by itself.',
+ csv:['Time','Basket number','Basket','Deleted','Type','Change','Person','Undone'],yes:'yes',no:'no',kinds:{add:'add',remove:'remove',set:'count set',undo:'undo'}}};
+
+/* ---------- saved on this computer ---------- */
+const CFG=window.KB, $=id=>document.getElementById(id);
+let storeBad=false;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
+const js=(k,d)=>{try{return JSON.parse(ls.get(k))??d}catch(e){return d}};
+const uid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/(.{8})(.{4})(.{4})(.{4})/,'$1-$2-$3-$4-')};
+const OPS=['add','remove','pick','undo','set','next','prev','person','create','rename','del','export','setup'];
+const prefs={lang:'ar',sound:true,limit:CFG.confirmAbove,...js('sbk-prefs',{})}; prefs.keys={...CFG.keys,...prefs.keys};
+const savePrefs=()=>ls.set('sbk-prefs',JSON.stringify(prefs));
+let station=ls.get('sbk-station'); if(!station){station=uid();ls.set('sbk-station',station)}
+let who=ls.get('sbk-who'); if(!CFG.people.some(p=>p[0]===who))who=null;
+let code=ls.get('sb-code');                       /* same office code as the main Second Bloom app */
+let S=js('sbk-state',null);                       /* last known shared state */
+let Q=js('sbk-queue',[]);                         /* entries not confirmed by the database yet */
+let sel=ls.get('sbk-sel');
+const saveQ=()=>{storeBad=!ls.set('sbk-queue',JSON.stringify(Q))};
+const T=()=>WORDS[prefs.lang];
+const pname=w=>{const p=CFG.people.find(p=>p[0]===w);return p?(prefs.lang==='ar'?p[1]:p[0]):w};
+
+/* ---------- counts = database + entries still being saved ---------- */
+const live=()=>S?S.baskets:[];
+const cur=()=>live().find(b=>b.id===sel)||live()[0]||null;
+function count(id){let c=(live().find(b=>b.id===id)||{n:0}).n;
+  for(const o of Q)if(o.b===id)c=o.k==='set'?o.q:c+o.d; return c}
+const sign=d=>`\u2066${d>0?'+':'−'}${Math.abs(d)}\u2069`;
+
+/* ---------- screen state ---------- */
+let mode='ready',buf='',ask=null,naming=null,row=0,msg={t:'',k:''},offline=false,synced=0,setNote='',busy=false,blocked=false;
+const KB_ROWS=['lang','sound','limit',...OPS];
+
+let ac=null;
+function tone(f,ms,type='sine',at=0){if(!prefs.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+ms/1000);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1000)}catch(e){}}
+const beep={add:()=>tone(880,120),remove:()=>tone(440,140),err(){tone(170,160,'square');tone(170,160,'square',.2)},tick:()=>tone(660,60),no:()=>tone(300,50),ask(){tone(560,90);tone(560,90,'sine',.14)}};
+function say(t,k='',snd){msg={t,k};(beep[snd]||(k==='err'?beep.err:beep.tick))()}
+const bad=t=>say(t,'err');
+
+/* ---------- operations ---------- */
+function change(k,q){
+  const b=cur(),L=T(); if(!b)return bad(L.needB);
+  const have=count(b.id),d=k==='add'?q:k==='remove'?-q:q-have;
+  buf='';
+  if(k!=='set'&&q===0)return bad(L.needNum);
+  if(have+d<0)return bad(L.low(have,b.name));
+  if(d===0)return say(L.same(have,b.name));
+  const go=()=>{
+    Q.push({key:uid(),b:b.id,bn:b.name,k,q,d,who,at:Date.now()}); saveQ(); select(b.id);
+    if(k==='set')say(L.setTo(q,b.name),'good',d>0?'add':'remove');
+    else say(k==='add'?L.added(q,b.name):L.removed(q,b.name),'good',k);
+    kick();
+  };
+  if(Math.abs(d)>prefs.limit){ask={t:L.bigT,big:sign(d),go};mode='confirm';msg={t:'',k:''};beep.ask()}else go();
+}
+/* everything this computer entered and has not undone, newest first */
+function lastMine(){
+  const undone=new Set(Q.filter(o=>o.k==='undo').map(o=>o.of)),ok=new Set(live().map(b=>b.id));
+  const p=[...Q].reverse().find(o=>o.k!=='undo'&&!undone.has(o.key)&&ok.has(o.b)); if(p)return p;
+  const e=(S?S.log:[]).find(e=>e.st===station&&e.k!=='undo'&&!e.undone&&!undone.has(e.key)&&ok.has(e.b));
+  return e&&{key:e.key,b:e.b,bn:e.bn,d:e.d};
+}
+function select(id){sel=id;ls.set('sbk-sel',id)}
+function move(step){const l=live();if(!l.length)return;const i=l.indexOf(cur())+step;if(i<0||i>=l.length)return beep.no();select(l[i].id);buf='';say(T().opened(l[i].name))}
+const cols=()=>getComputedStyle($('grid')).gridTemplateColumns.split(' ').length;
+function openName(b){mode='name';naming=b;buf='';msg={t:'',k:''};const i=$('nameIn');i.value=b?b.name:'';render();i.focus();i.select()}
+function closeName(){mode='ready';naming=null;$('nameIn').blur()}
+
+const DO={
+  add(){change('add',buf===''?1:+buf)}, remove(){change('remove',buf===''?1:+buf)},
+  set(){buf===''?bad(T().needNum):change('set',+buf)},
+  pick(){if(!live().length)return bad(T().needB);buf='';msg={t:'',k:''};mode='pick'},
+  undo(){buf='';const L=T(),e=lastMine();if(!e)return bad(L.noUndo);
+    if(count(e.b)-e.d<0)return bad(L.cantUndo);
+    Q.push({key:uid(),b:e.b,bn:e.bn,k:'undo',of:e.key,d:-e.d,who,at:Date.now()});saveQ();select(e.b);
+    say(L.undoneM(sign(e.d),cur().name),'good','tick');kick()},
+  next(){move(1)}, prev(){move(-1)},
+  person(){mode='person';buf=''},
+  create(){openName(null)}, rename(){cur()?openName(cur()):bad(T().needB)},
+  del(){const b=cur(),L=T();if(!b)return bad(L.needB);buf='';msg={t:'',k:''};mode='confirm';
+    ask={t:L.delT(count(b.id)),big:b.name,go:()=>online(async()=>{await rpc('kb_basket_delete',{p_id:b.id,p_who:who});say(L.deleted(b.name),'good','tick')})}},
+  export(){online(exportCsv)},
+  setup(){mode='setup';row=0;buf='';setNote=''},
+};
+/* steps that need the internet right now */
+async function online(job){
+  if(busy)return; busy=true; msg={t:T().saving,k:''}; render();
+  try{await lock(async()=>{await flush();await job();await pull().catch(e=>{offline=true})})}
+  catch(e){fail(e,true)}
+  busy=false; render(); 
+}
+async function saveName(){
+  const L=T(),n=$('nameIn').value.trim().replace(/\s+/g,' '),b=naming;
+  if(!n)return bad(L.noName);
+  if(live().some(x=>x!==b&&x.id!==(b&&b.id)&&x.name.toLowerCase()===n.toLowerCase()))return bad(L.taken);
+  const id=b?b.id:uid(); closeName();
+  await online(async()=>{const r=await rpc('kb_basket_save',{p_id:id,p_name:n,p_who:who});select(id);say(b?L.renamed(n):L.created(n,r.no),'good','tick')});
+}
+async function exportCsv(){
+  const L=T(),r=await rpc('kb_export',{}); if(!r.length)return bad(L.noExport);
+  const f=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Cairo',dateStyle:'short',timeStyle:'medium'});
+  const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const y=v=>v?L.yes:L.no;
+  const out=[L.csv,...r.map(e=>[f.format(new Date(e[0])),e[1],e[2],y(e[3]),L.kinds[e[4]],e[5],pname(e[6]),y(e[7])])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='second-bloom-keyboard-'+f.format(new Date()).slice(0,10)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  say(L.exported(r.length),'good','tick');
+}
+
+/* ---------- database ---------- */
+async function rpc(fn,args){
+  let r,j=null; const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify({p_code:code,...args})});
+    j=await r.json()}catch(e){if(!r||r.ok)throw Error('NETWORK')}finally{clearTimeout(t)}
+  if(!r.ok){if(r.status>=500||r.status===429||r.status===408)throw Error('NETWORK');throw Error((j&&j.message)||'HTTP_'+r.status)}
+  return j;
+}
+/* one request at a time, so a refresh can never mix with a save */
+let chain=Promise.resolve();
+function lock(f){const p=chain.then(f);chain=p.catch(()=>{});return p}
+async function flush(){
+  while(Q.length){
+    const o=Q[0];
+    try{
+      if(o.k==='undo')await rpc('kb_undo',{p_target:o.of,p_who:o.who,p_station:station,p_key:o.key});
+      else await rpc('kb_entry',{p_basket:o.b,p_kind:o.k,p_qty:o.q,p_who:o.who,p_station:station,p_key:o.key});
+    }catch(e){
+      if(!/^(NOT_ENOUGH|NO_BASKET|CANT_UNDO|ALREADY_UNDONE|BAD_QTY|BAD_WHO|BAD_KIND)/.test(e.message))throw e;   /* anything unexpected: keep the entry and try again */
+      Q=Q.filter(x=>x!==o&&x.of!==o.key);saveQ();          /* the database refused it: say so, never hide it */
+      bad(T().rejected(`${o.bn} ${o.k==='set'?'= '+o.q:sign(o.d)}. ${errText(e.message,o)}`));await pull();continue;
+    }
+    /* keep the count steady until the next refresh */
+    if(S){const b=S.baskets.find(b=>b.id===o.b);if(b)b.n=o.k==='set'?o.q:b.n+o.d;
+      const t=o.of&&S.log.find(e=>e.key===o.of);if(t)t.undone=true;
+      S.log.unshift({b:o.b,bn:o.bn,k:o.k,d:o.d,who:o.who,st:station,at:o.at,key:o.key})}
+    Q=Q.filter(x=>x!==o);saveQ();offline=false;synced=Date.now();render();
+  }
+}
+async function pull(){
+  const s=await rpc('kb_state',{p_station:station});
+  const seen=new Set(s.log.map(e=>e.key));           /* saved, but the answer got lost on the way */
+  if(Q.some(o=>seen.has(o.key))){Q=Q.filter(o=>!seen.has(o.key));saveQ()}
+  const lost=sel&&S&&S.baskets.some(b=>b.id===sel)&&!s.baskets.some(b=>b.id===sel)&&!busy;
+  S=s;fail.last='';if(lost){select(null);buf='';if(mode==='confirm'){mode='ready';ask=null}bad(T().gone)}   /* never count into another basket silently */
+  ls.set('sbk-state',JSON.stringify(s));offline=false;synced=Date.now();
+}
+function errText(m,o){const L=T(),[k,n]=m.split(':');return {NOT_ENOUGH:L.low(n,o&&o.bn),NO_BASKET:L.gone,CANT_UNDO:L.cantUndo,ALREADY_UNDONE:L.undoneW,NAME_TAKEN:L.taken,BAD_NAME:L.noName,NETWORK:L.needNet}[k]||L.unknown(k)}
+function fail(e,loud){
+  if(e.message==='BAD_CODE'){code=null;ls.set('sb-code',null);openLogin(T().badCode);return}
+  offline=true;
+  if(loud||(e.message!=='NETWORK'&&e.message!==fail.last))bad(errText(e.message));
+  fail.last=e.message;
+}
+let working=false,again=false;
+async function kick(){                               /* save what is waiting, then refresh */
+  if(!code||blocked)return; if(working){again=true;return} working=true;
+  do{again=false;try{await lock(async()=>{await flush();await pull()})}catch(e){fail(e);break}}while(again);
+  working=false;render();
+}
+setInterval(()=>{if(!document.hidden||Q.length)kick()},4000);
+addEventListener('online',kick);
+
+/* ---------- office code ---------- */
+function openLogin(err){mode='login';$('lgN').textContent=err||'';render();const c=$('code');c.value='';c.focus()}
+async function login(){
+  const c=$('code').value.trim();if(!c||busy)return;busy=true;const old=code;code=c;$('lgN').textContent=T().load;
+  try{await lock(()=>rpc('app_ping',{}));ls.set('sb-code',c);$('code').blur();mode=who?'ready':'person';msg={t:T().ready,k:''};busy=false;render();kick()}
+  catch(e){code=old;busy=false;$('lgN').textContent=e.message==='BAD_CODE'?T().badCode:e.message==='NETWORK'?T().netErr:T().unknown(e.message);$('code').select()}
+}
+
+/* ---------- one entry point for every button (keyboard now, remote later) ---------- */
+const FIXED=/^(\d|Enter|Escape|Backspace|Arrow.*|F5|F11|F12|Tab)$/;
+function press(k){
+  const L=T();
+  if(busy||blocked)return true;
+  if(mode==='ready'){
+    if(/^\d$/.test(k)){if(buf.length<5)buf=(buf+k).replace(/^0+(?=\d)/,'');else beep.no()}
+    else if(k==='Backspace')buf=buf.slice(0,-1);
+    else if(k==='Escape')buf='';
+    else if(k==='Enter'){if(buf!==''&&S)DO.add()}
+    else if(/^Arrow/.test(k)){const side=prefs.lang==='ar'?1:-1;move({ArrowLeft:side,ArrowRight:-side,ArrowUp:-cols(),ArrowDown:cols()}[k])}
+    else{const a=OPS.find(o=>prefs.keys[o]===k);if(!a)return false;if(!S&&a!=='setup'&&a!=='person')return true;DO[a]()}
+  }else if(mode==='pick'){
+    if(/^\d$/.test(k))buf=(buf+k).slice(0,3);
+    else if(k==='Backspace')buf=buf.slice(0,-1);
+    else if(k==='Escape'||k===prefs.keys.pick){buf='';mode='ready'}
+    else if(k==='Enter'){if(buf===''){mode='ready'}else{const b=live().find(b=>b.no===+buf);buf='';if(b){select(b.id);mode='ready';say(L.opened(b.name))}else bad(L.pickNo)}}
+  }else if(mode==='confirm'){
+    if(k==='Enter'){const a=ask;ask=null;mode='ready';a.go()}
+    else if(k==='Escape'){ask=null;mode='ready';say(L.cancelled)}else beep.no();
+  }else if(mode==='person'){
+    if(/^\d$/.test(k)&&CFG.people[k-1]){who=CFG.people[k-1][0];ls.set('sbk-who',who);mode='ready';say(L.ready)}
+    else if(k==='Escape'&&who)mode='ready';else beep.no();
+  }else if(mode==='setup'){
+    const r=KB_ROWS[row];
+    if(k==='ArrowDown')row=(row+1)%KB_ROWS.length;
+    else if(k==='ArrowUp')row=(row+KB_ROWS.length-1)%KB_ROWS.length;
+    else if(k==='Escape'){mode='ready';msg={t:L.ready,k:''}}
+    else if(k==='Backspace'){prefs.keys={...CFG.keys};prefs.limit=CFG.confirmAbove;prefs.sound=true;savePrefs();setNote=L.def}
+    else if(k==='Enter'){
+      if(r==='lang'){prefs.lang=prefs.lang==='ar'?'en':'ar';savePrefs();setNote=''}
+      else if(r==='sound'){prefs.sound=!prefs.sound;savePrefs();setNote='';beep.tick()}
+      else if(r==='limit'){mode='limit';buf='';setNote=L.typeLim}
+      else{mode='capture';setNote=L.press(L.op[r])}
+    }
+  }else if(mode==='limit'){
+    if(/^\d$/.test(k))buf=(buf+k).slice(0,5);else if(k==='Backspace')buf=buf.slice(0,-1);
+    else if(k==='Escape'){mode='setup';buf='';setNote=''}
+    else if(k==='Enter'){if(+buf>0){prefs.limit=+buf;savePrefs();mode='setup';setNote=''}else setNote=L.badLim;buf=''}
+  }else if(mode==='capture'){
+    const a=KB_ROWS[row];
+    if(k==='Escape'){mode='setup';setNote=''}
+    else if(FIXED.test(k))setNote=L.resv(show(k));
+    else{const o=OPS.find(x=>x!==a&&prefs.keys[x]===k);if(o)prefs.keys[o]=prefs.keys[a];prefs.keys[a]=k;savePrefs();mode='setup';setNote=L.now(L.op[a],show(k))+(o?L.swap(L.op[o],show(prefs.keys[o])):'')}
+  }
+  render();return true;
+}
+/* physical key -> name: works with the Arabic layout on and with Num Lock off */
+function token(e){
+  const c=e.code||'';let m;
+  if(m=/^Numpad(\d)$/.exec(c))return m[1];
+  if(m=/^Digit(\d)$/.exec(c))return e.shiftKey?(m[1]==='8'?'*':'Shift'):m[1];
+  return {NumpadAdd:'+',Equal:'+',NumpadSubtract:'-',Minus:'-',NumpadMultiply:'*',NumpadDivide:'/',Slash:'/',NumpadDecimal:'.',Period:'.',NumpadEnter:'Enter'}[c]||c||e.key;
+}
+const show=k=>({'-':'−',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn',Escape:'Esc',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[k]||k.replace(/^Key/,''));
+addEventListener('keydown',e=>{
+  if(mode==='name'||mode==='login'){
+    if(blocked||e.isComposing)return;
+    if(e.key==='Enter'){e.preventDefault();if(e.repeat)return;mode==='login'?login():(saveName(),render())}
+    else if(e.key==='Escape'&&mode==='name'){e.preventDefault();closeName();say(T().cancelled);render()}
+    return;
+  }
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=token(e);
+  if(/^(Shift|Control|Alt|Meta|CapsLock|NumLock|F5|F11|F12)/.test(k))return;
+  if(e.repeat&&!/^(Arrow|Backspace)/.test(k)){e.preventDefault();return}
+  if(press(k)||k==='Tab')e.preventDefault();
+});
+
+/* ---------- drawing ---------- */
+function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+let fT,fTl;
+function render(){
+  const L=T(),D=document.documentElement,b=cur(),K=o=>show(prefs.keys[o]);
+  if(fTl!==L.locale){fTl=L.locale;fT=new Intl.DateTimeFormat(fTl,{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'})}
+  const tm=t=>fT.format(new Date(t));
+  D.lang=prefs.lang;D.dir=prefs.lang==='ar'?'rtl':'ltr';document.title=L.title+' · Second Bloom';
+  $('title').textContent=L.title;$('logT').textContent=L.log;$('away').textContent=L.away;
+  $('who').replaceChildren(el('span','',who?`${L.who}: ${pname(who)}`:''),el('kbd','',K('person')));
+  const n=Q.length;
+  $('sync').textContent=storeBad?L.nosave:offline?L.off(n):n?L.wait(n):synced?L.live(tm(synced)):L.load;$('sync').className=storeBad||offline?'bad':'';
+  $('bname').textContent=b?`${b.no} · ${iso(b.name)}`:'';$('count').textContent=b?count(b.id):S?0:'…';
+
+  let t=L.amount,big=buf,dim=false,h;
+  if(mode==='pick'){t=L.pickT;const f=live().find(x=>x.no===+buf);h=buf===''?L.pickH:f?L.pickOk(f.name):L.pickNo}
+  else if(mode==='confirm'){t=ask.t;big=ask.big;h=L.yesno}
+  else if(mode==='name'){t=naming?L.renT:L.newT;big='';h=L.nameH}
+  else if(buf===''){big='1';dim=true;h=L.idle(iso(K('add')),iso(K('remove')))}
+  else h=L.typed(buf,iso(K('add')),iso(K('remove')),iso(K('set')));
+  $('etitle').textContent=t;$('ebig').textContent=big;$('ebig').className=dim?'dim':'';$('ebig').hidden=mode==='name';$('nameIn').hidden=mode!=='name';$('nameIn').setAttribute('aria-label',t);$('ehint').textContent=h;
+  $('msg').textContent=msg.t;$('msg').className=msg.k;
+
+  const g=$('grid');g.replaceChildren();
+  for(const x of live()){const c=el('div','bk'+(x===b?' on':'')),q=el('b'),s=el('span','',x.name);s.dir='auto';q.append(el('span','no',x.no),s);c.append(q,el('span','n',count(x.id)));g.append(c);if(x===b)c.scrollIntoView({block:'nearest'})}
+
+  const undone=new Set(Q.filter(o=>o.k==='undo').map(o=>o.of));
+  const all=[...Q].reverse().map(o=>({...o,pend:true})).concat(S?S.log:[]).slice(0,9),u=$('log');u.replaceChildren();
+  if(!all.length)u.append(el('li','',L.none));
+  for(const e of all){const li=el('li',e.undone||undone.has(e.key)?'undone':''),bn=el('span','bn',iso((live().find(x=>x.id===e.b)||{name:e.bn}).name));
+    li.append(el('span','d '+(e.d>0?'plus':'minus'),sign(e.d)),bn,el('span','t',tm(e.at)),
+      el('span','u',[pname(e.who),e.k==='undo'?L.undoW:e.k==='set'?L.setW:'',e.undone||undone.has(e.key)?L.undoneW:'',e.pend?L.pend:''].filter(Boolean).join(' · ')));u.append(li)}
+
+  const hp=$('help');hp.replaceChildren();
+  const add=(keys,txt,more)=>{const d=el('div',more?'more':'');for(const k of keys)d.append(el('kbd','',k));d.append(el('span','',txt));hp.append(d)};
+  for(const o of ['add','remove','pick','undo','set'])add([K(o)],L.op[o]);
+  add(['←','→'],L.arrows);hp.append(el('i'));
+  for(const o of ['create','rename','del','person','export','setup'])add([K(o)],L.op[o],1);
+
+  const st=['setup','limit','capture'].includes(mode);$('setup').classList.toggle('show',st);
+  if(st){$('setT').textContent=L.setT;$('setP').textContent=L.setP;$('setN').textContent=setNote;const R=$('rows');R.replaceChildren();
+    KB_ROWS.forEach((r,i)=>{const d=el('div','opt'+(i===row?' on':'')+(i===3?' sep':''));d.append(el('span','',L.op[r]||L[r]));
+      d.append(r==='lang'?el('b','',L.langV):r==='sound'?el('b','',prefs.sound?L.on:L.offW):r==='limit'?el('b','',mode==='limit'?(buf||'…'):prefs.limit):el('kbd','',mode==='capture'&&i===row?'?':K(r)));R.append(d);if(i===row)d.scrollIntoView({block:'nearest'})})}
+  $('people').classList.toggle('show',mode==='person');
+  if(mode==='person'){$('ppT').textContent=L.ppT;$('ppP').textContent=L.ppP;$('ppl').replaceChildren(...CFG.people.slice(0,9).map((p,i)=>{const d=el('div','opt'+(p[0]===who?' on':''));d.style.justifyContent='flex-start';d.append(el('kbd','',i+1),el('b','',pname(p[0])));return d}))}
+  $('login').classList.toggle('show',mode==='login');$('lgT').textContent=L.lgT;$('lgP').textContent=L.lgP;$('code').setAttribute('aria-label',L.lgT);
+  $('dup').classList.toggle('show',blocked);$('dupT').textContent=L.dupT;$('dupP').textContent=L.dupP;
+}
+const iso=k=>`\u2068${k}\u2069`;
+addEventListener('blur',()=>$('away').classList.add('show'));
+addEventListener('focus',()=>{$('away').classList.remove('show');if(mode==='login')$('code').focus();if(mode==='name')$('nameIn').focus()});
+
+/* ---------- start: only one tab per computer may count ---------- */
+function start(){blocked=false;Q=js('sbk-queue',[]);msg={t:T().ready,k:''};if(!code)openLogin();else{mode=who?'ready':'person';render();kick()}}
+if(navigator.locks){const w=setTimeout(()=>{blocked=true;render()},600);navigator.locks.request('sbk-tab',()=>{clearTimeout(w);start();return new Promise(()=>{})})}else start();
+}
+</script>
+</body>
+</html>
