@@ -444,6 +444,7 @@ function token(e){
   if(m=/^Numpad(\d)$/.exec(c))return m[1];
   if(m=/^Digit(\d)$/.exec(c))return e.shiftKey?(m[1]==='8'?'*':'Shift'):m[1];
   if(c==='Equal')return e.shiftKey?'+':'=';
+  if(!c&&/^LaunchApplication\d$/.test(e.key))return 'LaunchApp'+e.key.slice(-1);   /* calculator key: no code, key LaunchApplication2 */
   return {NumpadAdd:'+',NumpadEqual:'=',NumpadComma:',',Comma:',',NumpadSubtract:'-',Minus:'-',NumpadMultiply:'*',NumpadDivide:'/',Slash:'/',NumpadDecimal:'.',Period:'.',NumpadEnter:'Enter'}[c]||c||e.key;
 }
 const show=k=>({'-':'−',Insert:'ins',Home:'home',End:'end',Delete:'delete',PageUp:'page up',PageDown:'page down',BrowserSearch:'🔍',LaunchApp2:'calc',LaunchApplication2:'calc',Escape:'Esc',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[k]||k.replace(/^Key/,''));
